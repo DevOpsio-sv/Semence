@@ -52,7 +52,7 @@ npm run catalogue:media-sync -- --target remote-dev
 
 Remote DEV shows the same draft catalogue preview as local `catalogue-preview` mode. Production visibility rules are unchanged: without the DEV host and preview flag, `/shop` still shows the unpublished empty state.
 
-The workers.dev DEV host is gated by `/dev-access` using the `DEV_PREVIEW_SECRET` Worker secret. `/healthz` and `/robots.txt` remain public.
+The workers.dev DEV host serves the storefront, calendar and draft catalogue preview directly.
 
 Local default `npm run dev` continues to use the unpublished storefront shell. Local catalogue preview remains:
 
@@ -68,7 +68,6 @@ Bootstrap a remote administrator without committing credentials:
 
 ```powershell
 npx wrangler secret put ADMIN_SESSION_SECRET
-npx wrangler secret put DEV_PREVIEW_SECRET
 $env:ADMIN_BOOTSTRAP_PASSWORD = "<choose-a-password>"
 npm run admin:bootstrap -- --target remote-dev --email admin@semence.dev --name "SEMENCE DEV Admin"
 ```

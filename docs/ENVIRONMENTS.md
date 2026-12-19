@@ -3,7 +3,7 @@
 ## Active environments
 
 - **Local:** `npm run dev` on the developer machine. Default mode keeps the unpublished storefront shell. Catalogue preview uses `--mode catalogue-preview` and loopback-only media from `.wrangler/semence-p02b`.
-- **Remote DEV:** Worker `semence` at https://semence.vasileva-silvena.workers.dev/, D1 `semence-dev`, private R2 `semence-media-dev`. Draft catalogue preview is enabled only on this host and is gated by `/dev-access`.
+- **Remote DEV:** Worker `semence` at https://semence.vasileva-silvena.workers.dev/, D1 `semence-dev`, private R2 `semence-media-dev`. Draft catalogue preview is enabled on this host.
 - **Production:** not provisioned. Production visibility continues to require published products and merchant-approved media.
 
 ## Resource identity
@@ -21,7 +21,6 @@
 Runtime secrets are stored as Cloudflare Worker secrets, not in Git:
 
 - `ADMIN_SESSION_SECRET`
-- `DEV_PREVIEW_SECRET`
 
 Local development secrets stay in gitignored `.dev.vars`. See `.dev.vars.example`.
 
@@ -42,7 +41,7 @@ GitHub Actions runs lint, typecheck, tests, build and Playwright. Cloudflare Wor
 
 - HTML and dynamic endpoints emit `X-Robots-Tag: noindex, nofollow, noarchive`.
 - `robots.txt` disallows crawling.
-- Remote DEV draft catalogue and media require the preview access gate.
+- Remote DEV remains `noindex`. Packaging images with unresolved merchant rights stay unpublished.
 - Packaging images with `requires_merchant_confirmation` are not published to remote DEV.
 
 ## Health endpoint

@@ -19,7 +19,6 @@ export default [
   route("admin/content/posts/:id", "routes/admin.content.post.tsx"),
   route("admin/content/calendar/new", "routes/admin.content.calendar-new.tsx"),
   route("admin/content/calendar/:id", "routes/admin.content.calendar.tsx"),
-  route("dev-access", "routes/dev-access.tsx"),
   route("healthz", "routes/healthz.ts"),
   route("robots.txt", "routes/robots.txt.ts"),
   route(":archive/*", "routes/catalogue-archive.tsx"),

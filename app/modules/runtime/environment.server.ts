@@ -1,5 +1,4 @@
 export const DEV_WORKER_HOST = "semence.vasileva-silvena.workers.dev";
-export const PREVIEW_COOKIE = "semence_dev_preview";
 
 export function isLoopbackHost(hostname: string) {
   return hostname === "127.0.0.1" || hostname === "localhost";
@@ -26,12 +25,4 @@ export function cataloguePreviewEnabled(env: Env | undefined, url: URL, options:
 export function adminAuthEnabled(env: Env, url: URL) {
   if (isLoopbackHost(url.hostname) && env.ADMIN_LOCAL_AUTH_ENABLED === "true") return true;
   return isRemoteDevRequest(env, url) && env.ADMIN_AUTH_ENABLED === "true";
-}
-
-export function previewGateRequired(env: Env, url: URL) {
-  return isRemoteDevRequest(env, url);
-}
-
-export function isPublicDevPath(pathname: string) {
-  return pathname === "/healthz" || pathname === "/robots.txt" || pathname === "/dev-access";
 }

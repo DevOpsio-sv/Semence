@@ -126,7 +126,7 @@ The remote development environment is the existing Worker `semence`, deployed fr
 | Build command | Workers Builds validation, then `npm run build` |
 | Deploy command | `npx wrangler deploy` |
 
-Remote DEV catalogue preview is available only after `/dev-access`. Local catalogue preview remains a loopback `--mode catalogue-preview` workflow.
+Remote DEV shows the draft catalogue preview on the workers.dev host. Local catalogue preview remains a loopback `--mode catalogue-preview` workflow.
 
 Production deployment and domain routing are separate milestones. See [Environment configuration](docs/ENVIRONMENTS.md) and [Implementation status](docs/IMPLEMENTATION_STATUS.md) for the maintained environment and release records.
 

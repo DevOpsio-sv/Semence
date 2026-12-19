@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  adminAuthEnabled, cataloguePreviewEnabled, isLoopbackHost, isRemoteDevRequest, previewGateRequired,
+  adminAuthEnabled, cataloguePreviewEnabled, isLoopbackHost, isRemoteDevRequest,
 } from "../../app/modules/runtime/environment.server";
 import { catalogueMediaKey } from "../../app/modules/catalogue/media-route.server";
 import { passwordHash, verifyPassword } from "../../app/modules/admin/auth.server";
@@ -18,7 +18,6 @@ describe("runtime environment", () => {
     const local = new URL("http://127.0.0.1:4173/shop");
     expect(cataloguePreviewEnabled(env, local, { viteDev: true, viteMode: "catalogue-preview" })).toBe(true);
     expect(cataloguePreviewEnabled(env, local, { viteDev: true, viteMode: "development" })).toBe(false);
-    expect(previewGateRequired(env, local)).toBe(false);
   });
 
   it("enables remote DEV preview and admin without treating production hosts as DEV", () => {
@@ -27,7 +26,6 @@ describe("runtime environment", () => {
     expect(isRemoteDevRequest(env, remote)).toBe(true);
     expect(cataloguePreviewEnabled(env, remote)).toBe(true);
     expect(adminAuthEnabled(env, remote)).toBe(true);
-    expect(previewGateRequired(env, remote)).toBe(true);
     expect(isRemoteDevRequest(env, other)).toBe(false);
     expect(cataloguePreviewEnabled(env, other)).toBe(false);
     expect(isLoopbackHost("localhost")).toBe(true);

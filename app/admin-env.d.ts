@@ -10,7 +10,6 @@
     ADMIN_LOCAL_EMAIL?: string;
     ADMIN_LOCAL_PASSWORD?: string;
     ADMIN_LOCAL_NAME?: string;
-    DEV_PREVIEW_SECRET?: string;
   }
 }
 export {};

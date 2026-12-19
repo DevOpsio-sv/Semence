@@ -3,12 +3,7 @@ import { cataloguePreview } from "../app/modules/catalogue/preview-context.serve
 import { serveCatalogueMedia } from "../app/modules/catalogue/media-route.server";
 import { mediaPath } from "../app/modules/catalogue/public-data";
 import { cloudflareEnv } from "../app/modules/admin/context.server";
-import {
-  cataloguePreviewEnabled,
-  isPublicDevPath,
-  previewGateRequired,
-} from "../app/modules/runtime/environment.server";
-import { hasPreviewAccess, previewDeniedResponse } from "../app/modules/runtime/preview-gate.server";
+import { cataloguePreviewEnabled } from "../app/modules/runtime/environment.server";
 
 const requestHandler = createRequestHandler(
   () => import("virtual:react-router/server-build"),
@@ -18,9 +13,6 @@ const requestHandler = createRequestHandler(
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (previewGateRequired(env, url) && !isPublicDevPath(url.pathname)) {
-      if (!(await hasPreviewAccess(request, env))) return previewDeniedResponse(request);
-    }
     if (url.pathname.startsWith(`${mediaPath}/`)) {
       return serveCatalogueMedia(request, env);
     }
