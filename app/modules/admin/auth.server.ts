@@ -1,13 +1,11 @@
 ﻿import { createCookie, redirect } from "react-router";
+import { adminAuthEnabled, isLoopbackHost } from "../runtime/environment.server";
 
 export type AdminUser = { id: string; email: string; displayName: string; role: "owner" | "manager" };
 
-const sessionCookie = createCookie("semence_admin", {
-  httpOnly: true,
-  sameSite: "lax",
-  path: "/",
-  secure: false, // local dev only; Cloudflare Access handles prod later
-});
+const PBKDF2_ITERATIONS = 210_000;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const LOGIN_MAX_FAILURES = 5;
 
 function bytes(value: string) {
   return new TextEncoder().encode(value);
@@ -15,6 +13,21 @@ function bytes(value: string) {
 
 function hex(buffer: ArrayBuffer | Uint8Array) {
   return [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function fromHex(value: string) {
+  const bytesOut = new Uint8Array(value.length / 2);
+  for (let index = 0; index < bytesOut.length; index += 1) {
+    bytesOut[index] = Number.parseInt(value.slice(index * 2, index * 2 + 2), 16);
+  }
+  return bytesOut;
+}
+
+function timingSafeEqual(left: string, right: string) {
+  if (left.length !== right.length) return false;
+  let mismatch = 0;
+  for (let index = 0; index < left.length; index += 1) mismatch |= left.charCodeAt(index) ^ right.charCodeAt(index);
+  return mismatch === 0;
 }
 
 async function sha256(value: string) {
@@ -26,23 +39,48 @@ async function sign(value: string, secret: string) {
   return hex(await crypto.subtle.sign("HMAC", key, bytes(value)));
 }
 
+async function pbkdf2(password: string, salt: Uint8Array, iterations: number) {
+  const key = await crypto.subtle.importKey("raw", bytes(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: new Uint8Array(salt), iterations },
+    key,
+    256,
+  );
+  return hex(bits);
+}
+
+function sessionCookie(request: Request) {
+  const url = new URL(request.url);
+  return createCookie("semence_admin", {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: url.protocol === "https:",
+  });
+}
+
 export async function passwordHash(password: string) {
-  // Local-dev credential hash; production auth will use Cloudflare Access / stronger verifier.
-  const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
-  const digest = await sha256(`${salt}:${password}`);
-  return `sha256$${salt}$${digest}`;
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const digest = await pbkdf2(password, salt, PBKDF2_ITERATIONS);
+  return `pbkdf2$sha256$${PBKDF2_ITERATIONS}$${hex(salt)}$${digest}`;
 }
 
 export async function verifyPassword(password: string, stored: string) {
-  const [kind, salt, digest] = stored.split("$");
-  if (kind !== "sha256" || !salt || !digest) return false;
-  return (await sha256(`${salt}:${password}`)) === digest;
+  const parts = stored.split("$");
+  if (parts[0] === "pbkdf2" && parts[1] === "sha256" && parts[2] && parts[3] && parts[4]) {
+    const iterations = Number(parts[2]);
+    if (!Number.isInteger(iterations) || iterations < 100_000) return false;
+    const digest = await pbkdf2(password, fromHex(parts[3]), iterations);
+    return timingSafeEqual(digest, parts[4]);
+  }
+  if (parts[0] === "sha256" && parts[1] && parts[2]) {
+    return timingSafeEqual(await sha256(`${parts[1]}:${password}`), parts[2]);
+  }
+  return false;
 }
 
 export function localAdminEnabled(env: Env, request: URL) {
-  const hostname = request.hostname;
-  const local = hostname === "127.0.0.1" || hostname === "localhost";
-  return local && env.ADMIN_LOCAL_AUTH_ENABLED === "true";
+  return adminAuthEnabled(env, request);
 }
 
 export function adminSecret(env: Env) {
@@ -51,30 +89,30 @@ export function adminSecret(env: Env) {
   return secret;
 }
 
-export async function createSession(db: D1Database, userId: string, env: Env) {
+export async function createSession(db: D1Database, userId: string, env: Env, request: Request) {
   const id = hex(crypto.getRandomValues(new Uint8Array(32)));
   const csrf = hex(crypto.getRandomValues(new Uint8Array(32)));
   const expires = new Date(Date.now() + 1000 * 60 * 60 * 8).toISOString();
   await db.prepare(`INSERT INTO admin_sessions (id, user_id, csrf_token, expires_at) VALUES (?, ?, ?, ?)`)
     .bind(id, userId, csrf, expires).run();
   const sig = await sign(id, adminSecret(env));
-  return { cookie: await sessionCookie.serialize(`${id}.${sig}`), csrf };
+  return { cookie: await sessionCookie(request).serialize(`${id}.${sig}`), csrf };
 }
 
 export async function destroySession(db: D1Database, request: Request, _env: Env) {
-  const raw = await sessionCookie.parse(request.headers.get("Cookie"));
+  const raw = await sessionCookie(request).parse(request.headers.get("Cookie"));
   const id = typeof raw === "string" ? raw.split(".")[0] : null;
   if (id) await db.prepare("UPDATE admin_sessions SET revoked_at = CURRENT_TIMESTAMP WHERE id = ? AND revoked_at IS NULL").bind(id).run();
-  return await sessionCookie.serialize("", { maxAge: 0 });
+  return await sessionCookie(request).serialize("", { maxAge: 0 });
 }
 
 export async function readSession(db: D1Database, request: Request, env: Env) {
-  const raw = await sessionCookie.parse(request.headers.get("Cookie"));
+  const raw = await sessionCookie(request).parse(request.headers.get("Cookie"));
   if (typeof raw !== "string") return null;
   const [id, sig] = raw.split(".");
   if (!id || !sig) return null;
   const expected = await sign(id, adminSecret(env));
-  if (sig !== expected) return null;
+  if (!timingSafeEqual(sig, expected)) return null;
   return await db.prepare(`
     SELECT s.id as session_id, s.csrf_token, u.id, u.email, u.display_name as displayName, u.role
     FROM admin_sessions s JOIN admin_users u ON u.id = s.user_id
@@ -84,8 +122,7 @@ export async function readSession(db: D1Database, request: Request, env: Env) {
 
 export async function requireAdmin(db: D1Database, request: Request, env: Env) {
   const url = new URL(request.url);
-  if (!localAdminEnabled(env, url)) {
-    // Cloudflare Access integration point: in non-local env require Access headers/JWT (not configured here).
+  if (!adminAuthEnabled(env, url)) {
     throw redirect("/admin/login?disabled=1");
   }
   const session = await readSession(db, request, env);
@@ -102,6 +139,26 @@ export async function requireCsrf(request: Request, session: { csrf_token: strin
   return form;
 }
 
+export function clientIp(request: Request) {
+  return request.headers.get("CF-Connecting-IP")
+    || request.headers.get("X-Forwarded-For")?.split(",")[0]?.trim()
+    || "unknown";
+}
+
+export async function loginBlocked(db: D1Database, email: string, ip: string) {
+  const since = new Date(Date.now() - LOGIN_WINDOW_MS).toISOString();
+  const row = await db.prepare(`
+    SELECT COUNT(*) AS failures FROM admin_login_attempts
+    WHERE email = ? AND ip = ? AND succeeded = 0 AND attempted_at > ?
+  `).bind(email, ip, since).first<{ failures: number }>();
+  return (row?.failures ?? 0) >= LOGIN_MAX_FAILURES;
+}
+
+export async function recordLoginAttempt(db: D1Database, email: string, ip: string, succeeded: boolean) {
+  await db.prepare(`INSERT INTO admin_login_attempts (email, ip, succeeded) VALUES (?, ?, ?)`)
+    .bind(email, ip, succeeded ? 1 : 0).run();
+}
+
 export async function audit(db: D1Database, entry: {
   actor: AdminUser; action: string; entityType: string; entityId?: string | null; summary: string; before?: unknown; after?: unknown;
 }) {
@@ -115,3 +172,4 @@ export async function audit(db: D1Database, entry: {
   ).run();
 }
 
+export { isLoopbackHost };

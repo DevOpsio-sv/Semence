@@ -59,12 +59,18 @@ Unknown paths return an HTTP 404 response.
 
 ## Database and catalogue
 
-D1 is accessed through the `DB` binding defined in `wrangler.jsonc`. The documented local configuration uses the database name `semence-db` and a nil UUID (`00000000-0000-0000-0000-000000000000`) for local development.
+D1 is accessed through the `DB` binding defined in `wrangler.jsonc`. Local development and remote DEV share the database name `semence-dev`. Remote DEV uses database ID `921dfc88-6dd7-40bb-a075-45b3fe9204a6`. Catalogue media on remote DEV is stored in the private R2 bucket `semence-media-dev`.
 
 ### Apply local application migrations
 
 ```powershell
 npm run db:migrate:local
+```
+
+### Apply remote DEV migrations
+
+```powershell
+npm run db:migrate:remote-dev
 ```
 
 Application migrations are stored in `migrations/`. The isolated transaction capability probe uses `migrations/probe/0001_probe_schema.sql` and is executed against a dedicated Miniflare-backed test database through `getPlatformProxy()`.
@@ -106,19 +112,21 @@ Playwright starts the development server at `http://127.0.0.1:4173` when a serve
 
 ## Cloudflare environments
 
-The documented foundation runs locally. The planned first remote environment is a dedicated development Worker with its own D1 database and deployments from the `dev` branch.
+The remote development environment is the existing Worker `semence`, deployed from the `dev` branch.
 
 | Resource | Development target |
 | --- | --- |
 | Git branch | `dev` |
-| Cloudflare Worker | `semence-dev` |
+| Cloudflare Worker | `semence` |
 | D1 database | `semence-dev` |
 | Database binding | `DB` |
-| Hosting | Cloudflare `workers.dev` subdomain |
-| Build command | `npm run build` |
+| R2 bucket | `semence-media-dev` |
+| Media binding | `MEDIA` |
+| Hosting | https://semence.vasileva-silvena.workers.dev/ |
+| Build command | Workers Builds validation, then `npm run build` |
 | Deploy command | `npx wrangler deploy` |
 
-Before the first remote development deployment, provision the dev D1 database, replace the placeholder UUID in the targeted Wrangler configuration with the actual dev database ID, apply the application migrations to that database, and configure required runtime variables and secrets. Verify that the Worker name and deployment branch match the Cloudflare build configuration.
+Remote DEV catalogue preview is available only after `/dev-access`. Local catalogue preview remains a loopback `--mode catalogue-preview` workflow.
 
 Production deployment and domain routing are separate milestones. See [Environment configuration](docs/ENVIRONMENTS.md) and [Implementation status](docs/IMPLEMENTATION_STATUS.md) for the maintained environment and release records.
 
@@ -140,6 +148,7 @@ Production deployment and domain routing are separate milestones. See [Environme
 | [Architecture decision record](docs/ADR-0003.md) | Recorded architectural decision |
 | [Catalogue import contract](docs/CATALOGUE_IMPORT_V1.md) | Versioned CSV format and validation rules |
 | [P02A implementation record](docs/SEMENCE_P02A_IMPLEMENTATION.md) | Catalogue schema and import foundation |
+| [SEM-DEV-02 implementation record](docs/SEMENCE_DEV_02_IMPLEMENTATION.md) | Remote DEV database, media, storefront and administration |
 
 ---
 

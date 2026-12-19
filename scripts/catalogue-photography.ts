@@ -524,7 +524,7 @@ async function main() {
   }
   execFileSync(process.execPath, [
     resolve("node_modules/wrangler/bin/wrangler.js"), "d1", "migrations", "apply",
-    "semence-db", "--local", "--persist-to", previewState,
+    "semence-dev", "--local", "--persist-to", previewState,
   ], {
     stdio: "inherit",
     env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" },

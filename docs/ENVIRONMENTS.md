@@ -1,35 +1,50 @@
-﻿# SEMENCE — Environments & operational notes (P00)
+﻿# SEMENCE — Environments & operational notes
 
-## Environment isolation (P00 state)
-- **Local (only active environment):** runs on developer machine via `npm run dev` / `wrangler dev` local mode. Uses local D1 simulation (Miniflare-backed SQLite) managed by Wrangler. No real merchant data, no real credentials, no remote Cloudflare resources.
-- **Staging:** NOT created in P00. Future staging must use separate Worker, D1 database, R2 bucket, secrets, payment/courier accounts or test credentials, and queue namespace. Must be private (Cloudflare Access + app auth) and `noindex`.
-- **Production:** NOT created in P00. Production remains disabled and requires explicit separate provisioning/approval.
+## Active environments
 
-## Resource/credential rules
-- No production resource IDs in local config. `wrangler.jsonc` uses nil UUID `00000000-0000-0000-0000-000000000000` as an unambiguously non-deployable placeholder for local D1 binding.
-- No secrets in Git. `.env`, `.dev.vars`, and Wrangler state are gitignored.
-- No Cloudflare API tokens, no `wrangler login`, no deploy in P00.
-- Future secrets: Worker secrets / approved CI secret store only, least privilege, MFA for operators.
+- **Local:** `npm run dev` on the developer machine. Default mode keeps the unpublished storefront shell. Catalogue preview uses `--mode catalogue-preview` and loopback-only media from `.wrangler/semence-p02b`.
+- **Remote DEV:** Worker `semence` at https://semence.vasileva-silvena.workers.dev/, D1 `semence-dev`, private R2 `semence-media-dev`. Draft catalogue preview is enabled only on this host and is gated by `/dev-access`.
+- **Production:** not provisioned. Production visibility continues to require published products and merchant-approved media.
 
-## D1 local configuration (P00)
-- Binding: `DB` (D1Database), database name `semence-db`, migrations dir `migrations/`.
-- Local simulation: Wrangler/Miniflare local D1 (SQLite-backed) via `wrangler dev` and `getPlatformProxy()` for integration tests.
-- Application migrations: none in P00 (`migrations/` reserved; empty of production schema).
-- Probe migrations (test-only): `migrations/probe/0001_probe_schema.sql` — isolated capability probe, NOT production schema, NOT applied by app migration command.
+## Resource identity
 
-## Deploy procedure (future, NOT executed)
-1. Owner approves Cloudflare account/project ownership and billing plan/cost alerts.
-2. Create separate staging/production Workers + D1 (EU jurisdiction selected at creation) + R2 resources with explicit names/IDs.
-3. Store IDs/secrets outside git (CI secret store / Wrangler secrets). Never commit real IDs.
-4. Run migration rehearsal on staging D1 backup/restore-capable setup.
-5. Run full gate suite (including remote D1 transaction/idempotency proof) on staging.
-6. Owner go-live approval required before any production deploy or DNS change.
+| Binding | DEV resource |
+| --- | --- |
+| Worker | `semence` |
+| `DB` | D1 `semence-dev` (`921dfc88-6dd7-40bb-a075-45b3fe9204a6`) |
+| `MEDIA` | R2 `semence-media-dev` |
+
+`wrangler.jsonc` targets these DEV resources. Production IDs are not present.
+
+## Secrets
+
+Runtime secrets are stored as Cloudflare Worker secrets, not in Git:
+
+- `ADMIN_SESSION_SECRET`
+- `DEV_PREVIEW_SECRET`
+
+Local development secrets stay in gitignored `.dev.vars`. See `.dev.vars.example`.
+
+## Database
+
+- Binding: `DB`
+- Local migrations: `npm run db:migrate:local`
+- Remote DEV migrations: `npm run db:migrate:remote-dev`
+- Probe migrations in `migrations/probe/` remain test-only and are not applied remotely.
+
+Catalogue import and media sync are explicit operator commands. Pushes to `dev` do not reimport catalogue data or overwrite inventory.
+
+## Deploy
+
+GitHub Actions runs lint, typecheck, tests, build and Playwright. Cloudflare Workers Builds deploys the `dev` branch to the existing Worker. Do not add a second deployment pipeline.
 
 ## Noindex / privacy
-- All local/preview HTML and dynamic endpoints emit `X-Robots-Tag: noindex, nofollow, noarchive` and `Cache-Control: no-store`.
-- `robots.txt` disallows all crawling.
-- Noindex is NOT a substitute for private staging authentication; staging auth (Cloudflare Access + app auth) is not configured in P00 and must be added before any non-local deployment.
+
+- HTML and dynamic endpoints emit `X-Robots-Tag: noindex, nofollow, noarchive`.
+- `robots.txt` disallows crawling.
+- Remote DEV draft catalogue and media require the preview access gate.
+- Packaging images with `requires_merchant_confirmation` are not published to remote DEV.
 
 ## Health endpoint
-- `GET /healthz` returns minimal `ok` (200) for process liveness only.
-- It does NOT guarantee: database connectivity/migrations, external provider health, queue health, correctness of commerce invariants, or deployment readiness.
+
+- `GET /healthz` returns `ok` for process liveness only.

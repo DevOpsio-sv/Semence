@@ -26,7 +26,7 @@ beforeAll(async () => {
     try {
       execFileSync(process.execPath, [
         resolve("node_modules/wrangler/bin/wrangler.js"), "d1", "migrations", "apply",
-        "semence-db", "--local", "--persist-to", state,
+        "semence-dev", "--local", "--persist-to", state,
       ], { encoding: "utf8", timeout: 40000, env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" } });
       break;
     } catch (error) {

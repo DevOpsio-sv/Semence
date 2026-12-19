@@ -55,8 +55,8 @@ test("category selection and search share URL state and can be cleared", async (
   await expect(search).toHaveValue("");
   await expect(page.getByText("Категория: Пипер")).toBeHidden();
 
-  await page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Зеленчуци" }).click();
-  await expect(page.getByText("Категория: Зеленчуци")).toBeVisible();
+  await page.getByRole("link", { name: "Краставици", exact: true }).click();
+  await expect(page.getByText("Категория: Краставици")).toBeVisible();
   const result = await request.get("/shop?category=unknown");
   expect(result.status()).toBe(200);
   expect(await result.text()).toContain("Категорията не е разпозната.");
@@ -71,7 +71,7 @@ test("native search and links work without JavaScript", async ({ browser, baseUR
   try {
     const page = await context.newPage();
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Отгледай своето щастие.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Семена за добра реколта.");
     await page.locator("summary").filter({ hasText: "Меню" }).click();
     const search = page.getByRole("search", { name: "Търсене в мобилното меню" }).getByRole("searchbox");
     await search.fill("подправки");
@@ -116,7 +116,7 @@ for (const { width, height, source, dimensions } of viewports) {
     }
 
     const heading = page.getByRole("heading", { level: 1 });
-    const action = page.getByRole("link", { name: "Планирай градината", exact: true });
+    const action = page.getByRole("link", { name: "Разгледай каталога", exact: true });
     expect(await heading.evaluate((element) => {
       const firstLine = document.createRange();
       firstLine.selectNode(element.firstChild!);

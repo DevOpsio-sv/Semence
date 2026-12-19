@@ -1,8 +1,7 @@
 ﻿/**
- * SEMENCE P00 Wrangler config (local-only).
- * NO real Cloudflare resource IDs. The D1 database_id is the nil UUID placeholder
- * and MUST be replaced with a real ID only during an explicitly approved remote
- * provisioning step (not P00). Do not deploy.
+ * SEMENCE Cloudflare Worker configuration.
+ * Remote DEV uses the dedicated `semence-dev` D1 database and `semence-media-dev` R2 bucket.
+ * Production resources are not configured here.
  */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
@@ -13,12 +12,27 @@
 		"enabled": true
 	},
 	"upload_source_maps": true,
+	"build": {
+		"command": "npm run ci:verify"
+	},
+	"vars": {
+		"SEMENCE_RUNTIME": "dev",
+		"SEMENCE_DEV_HOST": "semence.vasileva-silvena.workers.dev",
+		"CATALOGUE_PREVIEW_ENABLED": "true",
+		"ADMIN_AUTH_ENABLED": "true"
+	},
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "semence-db",
+			"database_name": "semence-dev",
 			"database_id": "921dfc88-6dd7-40bb-a075-45b3fe9204a6",
 			"migrations_dir": "migrations"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "semence-media-dev"
 		}
 	]
 }

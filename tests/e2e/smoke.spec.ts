@@ -1,7 +1,7 @@
 ﻿import { test, expect } from "@playwright/test";
 
 const NOINDEX = "noindex, nofollow, noarchive";
-const homeTitle = "Отгледай своето щастие.";
+const homeTitle = "Семена за добра реколта.";
 
 test("home page SSR contains meaningful Bulgarian content and noindex header", async ({ request }) => {
   const res = await request.get("/");
@@ -10,19 +10,20 @@ test("home page SSR contains meaningful Bulgarian content and noindex header", a
   expect(res.headers()["cache-control"]).toContain("no-store");
 
   const html = await res.text();
-  expect(html).toMatch(/<h1[^>]*>Отгледай своето <em>щастие\.<\/em><\/h1>/);
-  expect(html).toContain("Всяка градина започва с едно семенце.");
+  expect(html).toMatch(/<h1[^>]*>Семена за добра <em>реколта\.<\/em><\/h1>/);
+  expect(html).toContain("Подбрани семена за зеленчуци, подправки и цветя");
   expect(html).toContain('lang="bg-BG"');
-  expect(html).toContain("Открий по култура");
-  expect(html).toMatch(/href="\/shop\?category=domati"[^>]*>.*>Домати<\/span>/);
+  expect(html).toContain("Избери по култура");
+  expect(html).toMatch(/href="\/shop\?category=domati"/);
   expect(html).toMatch(/<nav[^>]*aria-label="Основна навигация"/);
 });
 
 test("required routes respond with SSR content and noindex", async ({ request }) => {
   const checks = [
     { path: "/shop", text: "Каталогът предстои" },
-    { path: "/journal", text: "Градинският дневник предстои" },
-    { path: "/garden-planner", text: "Планерът е в подготовка" },
+    { path: "/journal", text: "Все още няма публикувани статии" },
+    { path: "/garden-planner", text: "Градински планировчик" },
+    { path: "/calendar", text: "Градински календар" },
   ];
 
   for (const check of checks) {
@@ -67,20 +68,20 @@ test("unknown route returns proper 404 with noindex", async ({ request }) => {
 test("navigation links function across core pages", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: homeTitle })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Планирай градината", exact: true })).toHaveAttribute("href", "/garden-planner");
-  await expect(page.getByRole("link", { name: "Открий семената", exact: true })).toHaveAttribute("href", "/shop");
+  await expect(page.getByRole("link", { name: "Градински календар", exact: true }).first()).toHaveAttribute("href", "/calendar");
+  await expect(page.getByRole("link", { name: "Разгледай каталога", exact: true })).toHaveAttribute("href", "/shop");
 
-  await page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Всички семена" }).click();
+  await page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Каталог" }).click();
   await expect(page).toHaveURL(/\/shop$/);
   await expect(page.getByRole("heading", { name: "Каталогът предстои" })).toBeVisible();
 
   await page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Дневник" }).click();
   await expect(page).toHaveURL(/\/journal$/);
-  await expect(page.getByRole("heading", { name: "Градинският дневник предстои" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Все още няма публикувани статии" })).toBeVisible();
 
-  await page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Калкулатор" }).click();
+  await page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Градински планер" }).click();
   await expect(page).toHaveURL(/\/garden-planner$/);
-  await expect(page.getByRole("heading", { name: "Планерът е в подготовка" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Градински планировчик" })).toBeVisible();
 
   await page.getByRole("banner").getByRole("link", { name: "семенце. — начало" }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -104,7 +105,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
 
 test("keyboard focus is visible on navigation links", async ({ page }) => {
   await page.goto("/");
-  const firstNavLink = page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Всички семена" });
+  const firstNavLink = page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Каталог" });
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Прескочи към съдържанието" })).toBeFocused();
   await page.keyboard.press("Tab");
@@ -115,7 +116,6 @@ test("keyboard focus is visible on navigation links", async ({ page }) => {
     const s = window.getComputedStyle(el);
     return { outlineStyle: s.outlineStyle, outlineWidth: s.outlineWidth, outlineColor: s.outlineColor };
   });
-  // outline should be visible (not none, width > 0)
   expect(focusStyle.outlineStyle).not.toBe("none");
   expect(parseFloat(focusStyle.outlineWidth)).toBeGreaterThan(0);
 });

@@ -1,4 +1,5 @@
 import { getPlatformProxy } from "wrangler";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { previewState, publicSource } from "../app/modules/catalogue/public-data.ts";
 import type { Snapshot } from "./public-snapshot.ts";
@@ -17,6 +18,31 @@ export function openPreviewDatabase(state = previewState) {
     configPath: resolve("wrangler.jsonc"),
     remoteBindings: false,
     persist: { path: join(state, "v3") },
+  });
+}
+
+export async function openRemoteDevDatabase() {
+  const source = (await readFile(resolve("wrangler.jsonc"), "utf8")).replace(/^\uFEFF/, "");
+  const config = JSON.parse(source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, ""));
+  if (config.d1_databases?.[0]?.database_name !== "semence-dev" ||
+    config.d1_databases?.[0]?.database_id !== "921dfc88-6dd7-40bb-a075-45b3fe9204a6") {
+    throw new Error("Remote DEV database identity in wrangler.jsonc is not the authorized target.");
+  }
+  config.d1_databases[0].remote = true;
+  if (config.r2_buckets?.[0]) config.r2_buckets[0].remote = true;
+  const dir = resolve(".wrangler");
+  await mkdir(dir, { recursive: true });
+  const configPath = join(dir, "remote-dev.json");
+  await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`);
+  return getPlatformProxy<{
+    DB: LocalDatabase;
+    MEDIA: {
+      head(key: string): Promise<unknown>;
+      put(key: string, value: Buffer, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
+    };
+  }>({
+    configPath,
+    remoteBindings: true,
   });
 }
 
@@ -65,7 +91,9 @@ export async function applyPublicSnapshot(db: LocalDatabase, { products, categor
     ...brands.map((item) => [item.path, null, null, item.id]),
   ]);
   try {
-    await db.batch(statements);
+    for (let index = 0; index < statements.length; index += 40) {
+      await db.batch(statements.slice(index, index + 40));
+    }
   } catch (error) {
     if (await receipt()) return "already-applied";
     throw error;

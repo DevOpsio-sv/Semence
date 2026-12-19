@@ -100,3 +100,9 @@ pm run test PASS (10 files, 51 tests);
 pm run build PASS. E2E scripts not rerun.
 - Evidence: docs/evidence/P04/journal-empty-{desktop,mobile}.png, calendar-empty-{desktop,mobile}.png, dmin-content-list-{desktop,mobile}.png, dmin-article-edit-{desktop,mobile}.png.
 - Gaps: full required P04 automated coverage (draft visibility/public 404 e2e, admin mutation auth/CSRF/audit integration, related-product rejection, JSON-LD truthfulness e2e) not fully implemented; no published merchant-approved content; P04 implementation record not added.
+
+## SEM-DEV-02 — Cloudflare DEV runtime integration
+
+- Status: **DEV runtime integration implemented**. Remote D1 `semence-dev` contains the application schema, 231 calendar tasks, 173 draft products and 17 categories. Authorized Commons photographs are stored in private R2 `semence-media-dev` and served through the Worker. Packaging images remain blocked by unresolved merchant reuse rights.
+- Remote DEV catalogue preview is enabled only on `semence.vasileva-silvena.workers.dev` and gated by `/dev-access`. Local default development and unpublished production visibility rules are unchanged.
+- Administrator authentication on remote DEV uses PBKDF2, secure cookies, CSRF, rate limiting and audit logging. See [SEM-DEV-02 implementation record](SEMENCE_DEV_02_IMPLEMENTATION.md).

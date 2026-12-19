@@ -30,7 +30,7 @@ function addSynthetic(sku: string, slug: string) {
 beforeAll(async () => {
   state = await mkdtemp(join(tmpdir(), "semence-p02a-"));
   const args = [resolve("node_modules/wrangler/bin/wrangler.js"), "d1", "migrations", "apply",
-    "semence-db", "--local", "--persist-to", state];
+    "semence-dev", "--local", "--persist-to", state];
   const apply = () => execFileSync(process.execPath, args, {
     encoding: "utf8", timeout: 25000,
     env: { ...process.env, CI: "1", WRANGLER_SEND_METRICS: "false" },

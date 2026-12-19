@@ -16,4 +16,4 @@ for (const [name,viewport] of [['desktop',{width:1440,height:900}],['mobile',{wi
   await context.close();
 }
 await browser.close();
-console.log('ok');
+process.stdout.write('ok\n');
