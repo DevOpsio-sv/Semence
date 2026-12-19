@@ -1,108 +1,146 @@
-﻿# SEMENCE (P00 foundation)
+﻿# SEMENCE
 
-Local-first Cloudflare-native foundation for the SEMENCE Bulgarian gardening platform.
-This milestone delivers a runnable SSR baseline, design tokens/shell, local D1 capability probe, and CI — **no production deployment**.
+**Cloudflare-native gardening and e-commerce platform for the Bulgarian market.**
 
-## What P00 includes
-- React Router v7 framework-mode SSR app (Cloudflare Workers runtime via Vite plugin)
-- Bulgarian mobile-first shell: `/`, `/shop`, `/journal`, `/garden-planner`, `/healthz`, `robots.txt`, proper 404
-- Noindex + no-store headers on all HTML/dynamic responses; safe `robots.txt` disallow-all
-- Local D1 binding (placeholder ID only) + isolated D1 transaction capability probe tests
-- Vitest unit/integration tests, Playwright smoke tests, GitHub Actions CI
+SEMENCE brings together a plant and seed catalogue, gardening content, and interactive garden-planning tools in a Bulgarian-language, mobile-first application. The platform is designed around server-side rendering, a maintainable design system, and a serverless data layer.
 
-## What P00 does NOT include
-- No remote Cloudflare resources, no deploy, no DNS/domain changes
-- No real catalog/prices/images/customer data
-- No checkout, payments, customer accounts, admin, Speedy/myPOS integration
-- No production database/schema
+## Technology stack
 
-## Prerequisites
-- Windows PowerShell (commands below are PowerShell)
-- Node.js LTS (verified with Node v24.15.0 / npm 11.12.1 during P00)
-- npm (lockfile: `package-lock.json`)
+| Layer | Technology |
+| --- | --- |
+| Application framework | React Router v7, framework mode with SSR |
+| Runtime | Cloudflare Workers |
+| Build and local development | Vite, Cloudflare Vite plugin |
+| Database | Cloudflare D1 (SQLite-compatible) |
+| Package management | npm |
+| Unit and integration testing | Vitest, Miniflare |
+| Browser testing | Playwright |
+| Continuous integration | GitHub Actions |
 
-## Install (clean)
+## Getting started
+
+### Prerequisites
+
+- Git
+- Node.js LTS (Node.js 24.15.0 was verified during P00)
+- npm (11.12.1 was verified during P00)
+- PowerShell on Windows
+
+### Clone and install
+
 ```powershell
+git clone --branch dev https://github.com/DevOpsio-sv/Semence.git
+cd Semence
 npm ci
 ```
 
-## Run locally (dev SSR)
+### Run the application
+
 ```powershell
 npm run dev -- --port 4173 --strictPort --host 127.0.0.1
 ```
-Expected local URL: `http://127.0.0.1:4173/`
 
-## Build
-```powershell
-npm run build
-```
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173/).
 
-## Typecheck
-```powershell
-npm run typecheck
-```
+## Application routes
 
-## Lint
-```powershell
-npm run lint
-```
+The foundation establishes the following public routes.
 
-## Tests
-```powershell
-# Unit tests
-npm run test:unit
+| Route | Purpose |
+| --- | --- |
+| `/` | Home page |
+| `/shop` | Product catalogue |
+| `/journal` | Gardening articles and editorial content |
+| `/garden-planner` | Garden planning tools |
+| `/healthz` | Application liveness endpoint |
+| `/robots.txt` | Crawler directives |
 
-# Integration tests (local D1 capability probe, Miniflare-backed local binding)
-npm run test:integration
+Unknown paths return an HTTP 404 response.
 
-# All Vitest tests
-npm run test
-```
+## Database and catalogue
 
-## Playwright e2e smoke (first run)
-```powershell
-npm run test:e2e:install
-npm run test:e2e
-```
-The Playwright config starts the dev server automatically on `http://127.0.0.1:4173` unless one is already running.
+D1 is accessed through the `DB` binding defined in `wrangler.jsonc`. The documented local configuration uses the database name `semence-db` and a nil UUID (`00000000-0000-0000-0000-000000000000`) for local development.
 
-## D1 local migration / probe notes
-- `wrangler.jsonc` configures a local-only D1 binding (`DB`, `semence-db`) with nil UUID placeholder `00000000-0000-0000-0000-000000000000`. **Not a real Cloudflare resource.**
-- Application migrations directory: `migrations/`. P02A adds a local catalogue schema without product data.
-- Test-only probe schema: `migrations/probe/0001_probe_schema.sql` (NOT production schema).
-- Integration tests apply the probe schema against an isolated local Miniflare D1 database created via `getPlatformProxy()`.
-- Apply application migrations to local D1:
+### Apply local application migrations
+
 ```powershell
 npm run db:migrate:local
 ```
 
-## Catalogue dry run (SEM-P02A)
+Application migrations are stored in `migrations/`. The isolated transaction capability probe uses `migrations/probe/0001_probe_schema.sql` and is executed against a dedicated Miniflare-backed test database through `getPlatformProxy()`.
 
-The [versioned CSV contract](docs/CATALOGUE_IMPORT_V1.md), blank `data/templates/`,
-and [implementation record](docs/SEMENCE_P02A_IMPLEMENTATION.md) cover validation,
-stock semantics and the required P02B merchant handoff. To validate the labelled
-synthetic fixture without connecting to a database:
+### Validate a catalogue import
+
+The catalogue import uses a versioned CSV contract covering validation, stock semantics, and merchant data handoff. Blank templates are located in `data/templates/`.
+
+Run the dry run against the labelled synthetic fixture to validate the input without connecting to a database.
 
 ```powershell
 npm run catalogue:dry-run -- tests/fixtures/catalogue-v1 synthetic-tests
 ```
 
-## Health endpoint
-- `GET /healthz` returns `200` plain text `ok`.
-- Liveness only; does **not** prove DB connectivity, migrations, provider health, or commerce correctness.
+See [Catalogue import contract](docs/CATALOGUE_IMPORT_V1.md) and [P02A implementation record](docs/SEMENCE_P02A_IMPLEMENTATION.md) for the complete specification.
 
-## Security / privacy notes
-- All responses include `X-Robots-Tag: noindex, nofollow, noarchive` and no-store cache headers (P00).
-- `robots.txt` disallows all crawling.
-- Noindex is not a substitute for staging authentication.
-- No secrets committed; see `.gitignore`.
+## Build and verification
 
-## Repo / docs
-- Existing docs preserved under `docs/`.
-- New ADR: `docs/ADR-0003.md`.
-- Environment/status: `docs/ENVIRONMENTS.md`, `docs/IMPLEMENTATION_STATUS.md`.
+Run the following checks before merging application changes.
 
-## Known P00 limitation
-- No git repository was initialized by this task (repo contained no `.git`). If you want git history, initialize explicitly after review.
-- No remote Cloudflare deployment was performed.
+| Check | Command |
+| --- | --- |
+| Production build | `npm run build` |
+| Type checking | `npm run typecheck` |
+| Lint | `npm run lint` |
+| Unit tests | `npm run test:unit` |
+| Integration tests | `npm run test:integration` |
+| All Vitest tests | `npm run test` |
+| End-to-end smoke tests | `npm run test:e2e` |
 
+On the first run, install Playwright browser dependencies using the project script.
+
+```powershell
+npm run test:e2e:install
+npm run test:e2e
+```
+
+Playwright starts the development server at `http://127.0.0.1:4173` when a server is not already running. GitHub Actions provides continuous integration checks for the repository.
+
+## Cloudflare environments
+
+The documented foundation runs locally. The planned first remote environment is a dedicated development Worker with its own D1 database and deployments from the `dev` branch.
+
+| Resource | Development target |
+| --- | --- |
+| Git branch | `dev` |
+| Cloudflare Worker | `semence-dev` |
+| D1 database | `semence-dev` |
+| Database binding | `DB` |
+| Hosting | Cloudflare `workers.dev` subdomain |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+
+Before the first remote development deployment, provision the dev D1 database, replace the placeholder UUID in the targeted Wrangler configuration with the actual dev database ID, apply the application migrations to that database, and configure required runtime variables and secrets. Verify that the Worker name and deployment branch match the Cloudflare build configuration.
+
+Production deployment and domain routing are separate milestones. See [Environment configuration](docs/ENVIRONMENTS.md) and [Implementation status](docs/IMPLEMENTATION_STATUS.md) for the maintained environment and release records.
+
+## Security and operational behavior
+
+- The documented foundation applies `X-Robots-Tag: noindex, nofollow, noarchive` and no-store headers to HTML and dynamic responses.
+- `robots.txt` disallows crawling during development.
+- Restrict access to remote development environments independently of crawler directives.
+- Keep credentials, API tokens, local environment files, and local database state out of version control. Refer to `.gitignore`.
+- Keep local, development, and production database resources isolated.
+- `GET /healthz` returns HTTP `200` with the plain-text body `ok`. It measures application liveness only. Database connectivity, migration readiness, external provider health, and commerce functionality require separate verification.
+
+## Project documentation
+
+| Document | Description |
+| --- | --- |
+| [Implementation status](docs/IMPLEMENTATION_STATUS.md) | Milestone progress and implementation evidence |
+| [Environments](docs/ENVIRONMENTS.md) | Environment topology and deployment configuration |
+| [Architecture decision record](docs/ADR-0003.md) | Recorded architectural decision |
+| [Catalogue import contract](docs/CATALOGUE_IMPORT_V1.md) | Versioned CSV format and validation rules |
+| [P02A implementation record](docs/SEMENCE_P02A_IMPLEMENTATION.md) | Catalogue schema and import foundation |
+
+---
+
+SEMENCE is under active development. Consult the implementation status document for current feature completion and release readiness.
