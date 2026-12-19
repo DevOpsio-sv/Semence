@@ -17,7 +17,7 @@
 		{
 			"binding": "DB",
 			"database_name": "semence-db",
-			"database_id": "00000000-0000-0000-0000-000000000000",
+			"database_id": "921dfc88-6dd7-40bb-a075-45b3fe9204a6",
 			"migrations_dir": "migrations"
 		}
 	]
