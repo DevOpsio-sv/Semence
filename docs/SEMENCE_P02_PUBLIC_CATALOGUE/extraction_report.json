@@ -1,0 +1,39 @@
+{
+  "source": "WooCommerce Store API",
+  "source_urls": [
+    "https://semence.bg/wp-json/wc/store/v1/products?per_page=100&page=1",
+    "https://semence.bg/wp-json/wc/store/v1/products?per_page=100&page=2"
+  ],
+  "observed_on": "2026-12-18",
+  "expected_count": 173,
+  "page_counts": [
+    100,
+    73
+  ],
+  "unique_ids": 173,
+  "unique_product_urls": 173,
+  "price_count": 173,
+  "price_min_eur": "0.50",
+  "price_max_eur": "3.15",
+  "public_in_stock": 173,
+  "known_stock_quantity": 0,
+  "actual_sku_count": 9,
+  "with_brand": 171,
+  "brand_terms": 7,
+  "category_terms": 17,
+  "with_images": 172,
+  "image_records": 340,
+  "unique_image_urls": 340,
+  "with_pack": 163,
+  "with_pack_from_title": 162,
+  "with_pack_from_description": 1,
+  "missing_pack": 10,
+  "description_present": 43,
+  "cultivation_candidates": 43,
+  "both_spacing_ranges": 1,
+  "source_sha256": [
+    "9b7c8ed55bdea5fc740fec135d10e59010c7306553bd667d240b603eb92e842d",
+    "b9222326f3500fdae22798acdb2d7bffbb42474590aa00fc994f2c06ac207dc0"
+  ],
+  "downloaded_images": 0
+}

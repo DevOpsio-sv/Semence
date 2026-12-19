@@ -1,0 +1,3 @@
+source_category,slug,name,parent_slug
+synthetic/crops,synthetic-crops,Synthetic root,
+synthetic/samples,synthetic-samples,Synthetic child,synthetic-crops

@@ -1,0 +1,24 @@
+﻿/**
+ * SEMENCE P00 Wrangler config (local-only).
+ * NO real Cloudflare resource IDs. The D1 database_id is the nil UUID placeholder
+ * and MUST be replaced with a real ID only during an explicitly approved remote
+ * provisioning step (not P00). Do not deploy.
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "semence",
+	"compatibility_date": "2026-12-16",
+	"main": "./workers/app.ts",
+	"observability": {
+		"enabled": true
+	},
+	"upload_source_maps": true,
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "semence-db",
+			"database_id": "00000000-0000-0000-0000-000000000000",
+			"migrations_dir": "migrations"
+		}
+	]
+}

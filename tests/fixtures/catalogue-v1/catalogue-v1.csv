@@ -1,0 +1,3 @@
+external_product_id,external_variant_id,sku,product_slug,product_name,description,crop,manufacturer_key,manufacturer_name,source_category,variant_label,pack_unit,pack_quantity,price,currency,physical_units,low_stock_threshold,source_url,verification_status,seo_title,seo_description
+synth-p1,synth-v1,SYNTH-001,synthetic-sample,Synthetic sample,"Fixture, not for sale.",,synthetic-maker,Synthetic manufacturer,synthetic/samples,Synthetic A,g,0.125,0.29,EUR,0,1,https://example.invalid/synthetic-source,draft,,
+synth-p1,synth-v2,SYNTH-002,synthetic-sample,Synthetic sample,"Fixture, not for sale.",,synthetic-maker,Synthetic manufacturer,synthetic/samples,Synthetic B,,,,,,,https://example.invalid/synthetic-source,draft,,

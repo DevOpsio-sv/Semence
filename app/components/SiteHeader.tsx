@@ -1,0 +1,77 @@
+import { useEffect, useRef } from "react";
+import { Link, useLocation, useSearchParams } from "react-router";
+import { shopUrl, vegetables } from "../lib/storefront";
+import { Icon } from "./Icon";
+import { Logo } from "./Logo";
+import { SeedSearch } from "./SeedSearch";
+
+const navigation = [
+  { to: "/shop", label: "Каталог" },
+  { to: "/calendar", label: "Градински календар" },
+  { to: "/journal", label: "Дневник" },
+  { to: "/garden-planner", label: "Градински планер" },
+];
+
+function Navigation() {
+  const { pathname } = useLocation();
+  const [params] = useSearchParams();
+  const current = pathname === "/shop" && params.get("category") === vegetables.slug
+    ? shopUrl(vegetables.slug)
+    : pathname;
+
+  return (
+    <nav className="main-nav" aria-label="Основна навигация">
+      <ul>
+        {navigation.map(({ to, label }) => (
+          <li key={to}><Link to={to} aria-current={current === to ? "page" : undefined}>{label}</Link></li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function MobileMenu() {
+  const { key } = useLocation();
+  const menu = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const details = menu.current;
+    if (!details?.open) return;
+    const focusWasInMenu = details.contains(document.activeElement);
+    details.open = false;
+    if (focusWasInMenu) document.getElementById("main-content")?.focus({ preventScroll: true });
+  }, [key]);
+
+  return (
+    <details className="mobile-menu" ref={menu} onKeyDown={(event) => {
+      if (event.key !== "Escape" || !event.currentTarget.open) return;
+      event.preventDefault();
+      event.currentTarget.open = false;
+      event.currentTarget.querySelector("summary")?.focus();
+    }}>
+      <summary>
+        <span className="menu-open-icon"><Icon name="menu" /></span>
+        <span className="menu-close-icon"><Icon name="close" /></span>
+        Меню
+      </summary>
+      <div className="mobile-menu-panel">
+        <SeedSearch label="Търсене в мобилното меню" />
+        <Navigation />
+      </div>
+    </details>
+  );
+}
+
+export function SiteHeader() {
+  return (
+    <header className="site-header">
+      <p className="site-notice">Преглед на проекта · Онлайн поръчките още не са активни</p>
+      <div className="container-shell header-inner">
+        <Logo />
+        <div className="desktop-nav"><Navigation /></div>
+        <div className="desktop-search"><SeedSearch label="Търсене в основната навигация" /></div>
+        <MobileMenu />
+      </div>
+    </header>
+  );
+}

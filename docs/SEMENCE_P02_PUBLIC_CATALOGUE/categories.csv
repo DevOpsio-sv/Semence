@@ -1,0 +1,18 @@
+﻿source_category_id,name,parent_source_category_id,path,source_url,direct_memberships
+19,Семена за зеленчуци,,Семена за зеленчуци,https://semence.bg/magazin/semena-za-zelenchuci/,125
+20,Семена за подправки,,Семена за подправки,https://semence.bg/magazin/semena-za-podpravki/,16
+21,Семена за цветя,,Семена за цветя,https://semence.bg/magazin/semena-za-cvetq/,10
+24,Домати,19,Семена за зеленчуци > Домати,https://semence.bg/magazin/semena-za-zelenchuci/domati/,45
+25,Краставици,19,Семена за зеленчуци > Краставици,https://semence.bg/magazin/semena-za-zelenchuci/krastavici/,19
+29,Пипер/Чушки,19,Семена за зеленчуци > Пипер/Чушки,https://semence.bg/magazin/semena-za-zelenchuci/%d0%bf%d0%b8%d0%bf%d0%b5%d1%80-%d1%87%d1%83%d1%88%d0%ba%d0%b8/,20
+31,Кореноплодни,19,Семена за зеленчуци > Кореноплодни,https://semence.bg/magazin/semena-za-zelenchuci/%d0%ba%d0%be%d1%80%d0%b5%d0%bd%d0%be%d0%bf%d0%bb%d0%be%d0%b4%d0%bd%d0%b8/,20
+32,Зеле,19,Семена за зеленчуци > Зеле,https://semence.bg/magazin/semena-za-zelenchuci/%d0%b7%d0%b5%d0%bb%d0%b5/,6
+33,Салати,19,Семена за зеленчуци > Салати,https://semence.bg/magazin/semena-za-zelenchuci/%d1%81%d0%b0%d0%bb%d0%b0%d1%82%d0%b8/,4
+34,Листни зеленчуци,19,Семена за зеленчуци > Листни зеленчуци,https://semence.bg/magazin/semena-za-zelenchuci/%d0%bb%d0%b8%d1%81%d1%82%d0%bd%d0%b8-%d0%b7%d0%b5%d0%bb%d0%b5%d0%bd%d1%87%d1%83%d1%86%d0%b8/,7
+35,Фасул Бамя Бакла,19,Семена за зеленчуци > Фасул Бамя Бакла,https://semence.bg/magazin/semena-za-zelenchuci/%d1%84%d0%b0%d1%81%d1%83%d0%bb-%d0%b1%d0%b0%d0%bc%d1%8f-%d0%b1%d0%b0%d0%ba%d0%bb%d0%b0/,9
+36,Тиквички,19,Семена за зеленчуци > Тиквички,https://semence.bg/magazin/semena-za-zelenchuci/%d1%82%d0%b8%d0%ba%d0%b2%d0%b8%d1%87%d0%ba%d0%b8/,4
+37,Патладжан,19,Семена за зеленчуци > Патладжан,https://semence.bg/magazin/semena-za-zelenchuci/%d0%bf%d0%b0%d1%82%d0%bb%d0%b0%d0%b4%d0%b6%d0%b0%d0%bd/,2
+38,Праз лук,19,Семена за зеленчуци > Праз лук,https://semence.bg/magazin/semena-za-zelenchuci/%d0%bf%d1%80%d0%b0%d0%b7-%d0%bb%d1%83%d0%ba/,1
+40,Грах,19,Семена за зеленчуци > Грах,https://semence.bg/magazin/semena-za-zelenchuci/%d0%b3%d1%80%d0%b0%d1%85/,1
+42,Царевица,,Царевица,https://semence.bg/magazin/carevica/,3
+43,"Дини, пъпеши и тикви",,"Дини, пъпеши и тикви",https://semence.bg/magazin/dini-pypeshi-i-tikvi/,11

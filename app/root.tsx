@@ -1,0 +1,84 @@
+﻿import {
+  isRouteErrorResponse,
+  Links,
+  Meta,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+} from "react-router";
+
+import type { Route } from "./+types/root";
+import { SiteHeader } from "./components/SiteHeader";
+import { SiteFooter } from "./components/SiteFooter";
+import { htmlSecurityHeaders } from "./lib/security";
+import "./app.css";
+
+export const links: Route.LinksFunction = () => [
+  { rel: "icon", href: "/semence-media/favicon.png", type: "image/png" },
+];
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="bg-BG">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="referrer" content="no-referrer" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        <a className="skip-link" href="#main-content">
+          Прескочи към съдържанието
+        </a>
+        <SiteHeader />
+        <div id="main-content" tabIndex={-1}>
+          {children}
+        </div>
+        <SiteFooter />
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+export default function App() {
+  return <Outlet />;
+}
+
+export function headers(): HeadersInit {
+  return htmlSecurityHeaders();
+}
+
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  let title = "Възникна грешка";
+  let message = "Нещо се обърка. Моля, опитайте отново.";
+  let status = 500;
+
+  if (isRouteErrorResponse(error)) {
+    status = error.status;
+    if (error.status === 404) {
+      title = "Страницата не е намерена";
+      message = "Търсената страница не съществува или е преместена.";
+    } else {
+      title = `Грешка ${error.status}`;
+      message = error.statusText || message;
+    }
+  }
+
+  return (
+    <main className="page-main">
+      <div className="container-shell">
+        <div className="empty-state" role="alert">
+          <p className="status-pill">Грешка {status}</p>
+          <h1>{title}</h1>
+          <p>{message}</p>
+          <p>
+            <a className="btn-primary" href="/">Към началната страница</a>
+          </p>
+        </div>
+      </div>
+    </main>
+  );
+}

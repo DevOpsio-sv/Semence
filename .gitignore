@@ -1,0 +1,37 @@
+﻿.DS_Store
+Thumbs.db
+
+# Env / secrets (never commit)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Dependencies
+/node_modules/
+
+# Private catalogue exports, mappings and reports
+/data/private/
+
+# Build / framework outputs
+/build/
+/.react-router/
+*.tsbuildinfo
+
+# Cloudflare / Wrangler local state
+.mf
+.wrangler
+wrangler.toml.local
+worker-configuration.d.ts
+
+# Test outputs
+/test-results/
+/playwright-report/
+/blob-report/
+/coverage/
+
+# Local OS/editor noise
+.vscode/*
+!.vscode/extensions.json

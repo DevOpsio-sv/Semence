@@ -1,0 +1,262 @@
+[
+  {
+    "relative_path": "public/semence-media/hero-harvest.webp",
+    "role": "desktop panoramic hero",
+    "bytes": 382114,
+    "sha256": "a9c659c6d81adc54fcdb8a4d022cc80c4acbf0cfc7ab3eae3f296a3c3b8a0f02",
+    "width": 1800,
+    "height": 773,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/hero-harvest-medium.webp",
+    "role": "medium panoramic hero",
+    "bytes": 172808,
+    "sha256": "cf3dfa441d046018537b1f9208a552025ff7bbbc13e7843392af088e7c9925dd",
+    "width": 1100,
+    "height": 472,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/hero-harvest-mobile.webp",
+    "role": "portrait hero crop",
+    "bytes": 189652,
+    "sha256": "49f26cb18000e81768a1927c7fc784b6f9854c377db0c263eafc4864f2dccb30",
+    "width": 760,
+    "height": 1060,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/semence-logo.webp",
+    "role": "web logo mark",
+    "bytes": 6558,
+    "sha256": "05c6fadf812d113d60893477bd6bc54965e6b57067367023895150a47567f2d6",
+    "width": 144,
+    "height": 144,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/semence-logo-mark.png",
+    "role": "full resolution concept mark",
+    "bytes": 227184,
+    "sha256": "2b4704b19289cb2e0fa81441336bb6ba6b4ee29c2cc95fbd55ae0111cf8f0815",
+    "width": 768,
+    "height": 768,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/semence-logo-horizontal.png",
+    "role": "horizontal concept logo",
+    "bytes": 151786,
+    "sha256": "aa10e7fbd28e614e064f9c9409f49b85eb809ced214b385781254c6c9f16b7f9",
+    "width": 1800,
+    "height": 680,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/favicon.png",
+    "role": "concept favicon",
+    "bytes": 4501,
+    "sha256": "486dc80c48feed1f83997e6dd9f299f57d407a4beb1aaf9456e0625b3318f898",
+    "width": 64,
+    "height": 64,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/tomato.webp",
+    "role": "tomato category illustration",
+    "bytes": 23942,
+    "sha256": "2ab23246a1b811d59b10afb5c94fd10a1cc0a775130ca11760fc482f64c94830",
+    "width": 512,
+    "height": 512,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/cucumber.webp",
+    "role": "cucumber category illustration",
+    "bytes": 27250,
+    "sha256": "3140725bde7089428a94dd3c2e37e620613cb7f925b5a54cc7296fe069bccd63",
+    "width": 512,
+    "height": 512,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/pepper.webp",
+    "role": "pepper category illustration",
+    "bytes": 16194,
+    "sha256": "42e1def66b38ff7677a46cbc9044ad7bba306f31aeda92ebc77853a6ccdbc342",
+    "width": 512,
+    "height": 512,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/herbs.webp",
+    "role": "herb category illustration",
+    "bytes": 46500,
+    "sha256": "4391f21c54b0fc1f40cdb0343e3c46bf703da7765c7bf8c4d01e7699a3217a94",
+    "width": 512,
+    "height": 512,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/melon.webp",
+    "role": "watermelon/melon category illustration",
+    "bytes": 44674,
+    "sha256": "267e62df93e21748c8e1f68745716b3b8a5a329e57d4c74f249d052b4909cb4e",
+    "width": 512,
+    "height": 512,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/flowers.webp",
+    "role": "flower category illustration",
+    "bytes": 41752,
+    "sha256": "c5cdd659717a7381db0dbe11e8d374ce83acceaaaef81603575edc28f99495e1",
+    "width": 512,
+    "height": 512,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/lettuce.webp",
+    "role": "leafy category illustration",
+    "bytes": 32112,
+    "sha256": "4981236da5dfce0fc7660e10df69ae943c86420127d44fed8e47f8624894d721",
+    "width": 512,
+    "height": 512,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/cabbage.webp",
+    "role": "brassica category illustration",
+    "bytes": 47416,
+    "sha256": "0068bda6be914ba722d0ad56f9f6e0dcb45b9e7436424d4641e8823620be8aa6",
+    "width": 512,
+    "height": 512,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/beans.webp",
+    "role": "beans category illustration",
+    "bytes": 23226,
+    "sha256": "2038927e55dd74d56a99db4362c2242c944e0376e44db61d05db4a345b2dbcdb",
+    "width": 512,
+    "height": 512,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/roots.webp",
+    "role": "root vegetables category illustration",
+    "bytes": 40744,
+    "sha256": "8d4630a0c309c713f46df7b5c341bdd4ef784ae78a27730a3824d90f5016dc9f",
+    "width": 512,
+    "height": 512,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/corn.webp",
+    "role": "corn category illustration",
+    "bytes": 33308,
+    "sha256": "0f8743b422ee17bd898dade2f9d45f8363d8547a3e8ab1b00fd3cb0056922f80",
+    "width": 512,
+    "height": 512,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/garden-beds.webp",
+    "role": "garden planner illustration",
+    "bytes": 110534,
+    "sha256": "a558d5b022221c425a3540d2548964a646bce01ebd1be5939df98c3ea61316ba",
+    "width": 508,
+    "height": 508,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/harvest-basket.webp",
+    "role": "garden collection illustration",
+    "bytes": 91318,
+    "sha256": "1a48e1ca1efd3c77eb8218f18db20c4f7ae353ce6b5232d86732e68c1e8400b0",
+    "width": 508,
+    "height": 508,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/herb-pots.webp",
+    "role": "herb collection illustration",
+    "bytes": 98544,
+    "sha256": "a1a08806155bd2d80e43026de6db1a3869470a8a575a1849cefe96459b2385b7",
+    "width": 508,
+    "height": 508,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/balcony.webp",
+    "role": "balcony journal illustration",
+    "bytes": 98414,
+    "sha256": "a167bbb52b5ee86e60876f745d51759b8bd7071b4d88fe65aad3df243a0537fa",
+    "width": 508,
+    "height": 508,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/potting.webp",
+    "role": "seedling journal illustration",
+    "bytes": 60332,
+    "sha256": "eb3229a7189ca0aa88708777ce63bafbd5ec47eb630fb4d4b1dc6ec80f0e93a8",
+    "width": 508,
+    "height": 508,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/seedling.webp",
+    "role": "seedling journal illustration",
+    "bytes": 101344,
+    "sha256": "484cb944d609ef2c5b9aa391c62704b0c82225e45f9a958978b31ebea9927ab1",
+    "width": 1000,
+    "height": 667,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/flower-garden.webp",
+    "role": "flowers editorial illustration",
+    "bytes": 98670,
+    "sha256": "62256d86e52d0ff3134c5e032b6f40f34fe9a58390f18310ecb39f0af6374b06",
+    "width": 508,
+    "height": 508,
+    "provenance": "generated illustrative concept asset; no documentary or product-identity claim"
+  },
+  {
+    "relative_path": "public/semence-media/manrope.woff",
+    "role": "body regular font",
+    "bytes": 23044,
+    "sha256": "303e0c280d7ed33939160998de1d94a04c07464c577ef2e000a5084761db0ad2",
+    "provenance": "local font or accompanying license notice from prior prototype"
+  },
+  {
+    "relative_path": "public/semence-media/manrope-bold.woff",
+    "role": "body bold font",
+    "bytes": 23000,
+    "sha256": "6b8fa7f29b2c85b2f595e01972156a73702b24b031fc1238d85f5a2d6cbc6da1",
+    "provenance": "local font or accompanying license notice from prior prototype"
+  },
+  {
+    "relative_path": "public/semence-media/lora.woff",
+    "role": "display serif font",
+    "bytes": 41016,
+    "sha256": "8fda0519663fabdc1d80167fb58084fca306de97c5ade215291fdf2a26d94747",
+    "provenance": "local font or accompanying license notice from prior prototype"
+  },
+  {
+    "relative_path": "public/semence-media/manrope-license.txt",
+    "role": "Manrope license notice",
+    "bytes": 4387,
+    "sha256": "58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b",
+    "provenance": "local font or accompanying license notice from prior prototype"
+  },
+  {
+    "relative_path": "public/semence-media/lora-license.txt",
+    "role": "Lora license notice",
+    "bytes": 4423,
+    "sha256": "1d9a970809ac804b582a6ce7f0ebc4e7fefcbfd7ff6299cad35ee656a21be716",
+    "provenance": "local font or accompanying license notice from prior prototype"
+  }
+]

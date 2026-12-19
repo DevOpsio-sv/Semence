@@ -1,0 +1,2080 @@
+[
+  {
+    "sourceId": 1280,
+    "productId": "wc:1280",
+    "name": "Краставици Корнишони Левина F1 – 2гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Левина F1",
+    "cultivarEn": "Levina F1",
+    "botanical": "Cucumis sativus 'Levina'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1277,
+    "productId": "wc:1277",
+    "name": "Домати Прекос F1 25бр. сем.",
+    "brands": [
+      "GEOSEM"
+    ],
+    "cultivar": "Прекос F1",
+    "cultivarEn": "Prekos F1",
+    "botanical": "Solanum lycopersicum 'Prekos'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1274,
+    "productId": "wc:1274",
+    "name": "Домати Черен 0,2гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Черен (неназован сорт)",
+    "cultivarEn": "unnamed black tomato",
+    "botanical": "Solanum lycopersicum",
+    "unnamed": true
+  },
+  {
+    "sourceId": 1271,
+    "productId": "wc:1271",
+    "name": "Ряпа Бяла Дълга 5 гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Бяла дълга ряпа",
+    "cultivarEn": "White long winter radish",
+    "botanical": "Raphanus sativus",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1268,
+    "productId": "wc:1268",
+    "name": "Ряпа Зимна Черна 5 гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Зимна черна ряпа",
+    "cultivarEn": "Black Spanish winter radish",
+    "botanical": "Raphanus sativus 'Niger'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1265,
+    "productId": "wc:1265",
+    "name": "Ряпа Зимна Бяла 5гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Зимна бяла ряпа",
+    "cultivarEn": "White winter radish",
+    "botanical": "Raphanus sativus",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1262,
+    "productId": "wc:1262",
+    "name": "Фасул Капитано 40 гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Капитано",
+    "cultivarEn": "Capitano",
+    "botanical": "Phaseolus vulgaris 'Capitano'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1258,
+    "productId": "wc:1258",
+    "name": "Фасул Джина 40 гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Джина",
+    "cultivarEn": "Gina",
+    "botanical": "Phaseolus vulgaris 'Gina'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1257,
+    "productId": "wc:1257",
+    "name": "Фасул Маркони 40 гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Маркони",
+    "cultivarEn": "Marconi",
+    "botanical": "Phaseolus vulgaris 'Marconi'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1254,
+    "productId": "wc:1254",
+    "name": "Фасул Чудото на Венеция – 40 гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Чудото на Венеция",
+    "cultivarEn": "Meraviglia di Venezia",
+    "botanical": "Phaseolus vulgaris 'Meraviglia di Venezia'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1251,
+    "productId": "wc:1251",
+    "name": "Зелен Фасул ЛОДИ 40гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "ЛОДИ",
+    "cultivarEn": "Lodi",
+    "botanical": "Phaseolus vulgaris 'Lodi'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1246,
+    "productId": "wc:1246",
+    "name": "Цвете Хризантема микс",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Хризантема микс",
+    "cultivarEn": "Chrysanthemum mix",
+    "botanical": "Chrysanthemum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1243,
+    "productId": "wc:1243",
+    "name": "Цвете Хелиантус (Слънчоглед) микс",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Хелиантус микс",
+    "cultivarEn": "Helianthus mix",
+    "botanical": "Helianthus annuus",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1240,
+    "productId": "wc:1240",
+    "name": "Цветя Топ карамфил",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Топ карамфил",
+    "cultivarEn": "Dianthus caryophyllus",
+    "botanical": "Dianthus caryophyllus",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1237,
+    "productId": "wc:1237",
+    "name": "Цветя Тагетес (турта) микс",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Тагетес микс",
+    "cultivarEn": "Tagetes mix",
+    "botanical": "Tagetes",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1234,
+    "productId": "wc:1234",
+    "name": "Цветя Примула (Иглика) микс",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Примула микс",
+    "cultivarEn": "Primula mix",
+    "botanical": "Primula",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1231,
+    "productId": "wc:1231",
+    "name": "Цветя Петуния каскадна микс",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Петуния каскадна микс",
+    "cultivarEn": "cascading petunia mix",
+    "botanical": "Petunia",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1228,
+    "productId": "wc:1228",
+    "name": "Цветя Импатиенс (Циганче)",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Импатиенс",
+    "cultivarEn": "Impatiens",
+    "botanical": "Impatiens walleriana",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1225,
+    "productId": "wc:1225",
+    "name": "Цветя Белис (Парички)",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Белис (Парички)",
+    "cultivarEn": "Bellis perennis",
+    "botanical": "Bellis perennis",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1222,
+    "productId": "wc:1222",
+    "name": "Цветя Астри Помпон микс",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Астри Помпон микс",
+    "cultivarEn": "Aster pompon mix",
+    "botanical": "Callistephus chinensis",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1219,
+    "productId": "wc:1219",
+    "name": "Цветя Аквилегия Кандилка",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Аквилегия Кандилка",
+    "cultivarEn": "Aquilegia",
+    "botanical": "Aquilegia vulgaris",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1114,
+    "productId": "wc:1114",
+    "name": "Тиква Миранда – голи семена 5гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Миранда (голи семена)",
+    "cultivarEn": "Miranda hull-less pumpkin",
+    "botanical": "Cucurbita pepo 'Miranda'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1111,
+    "productId": "wc:1111",
+    "name": "Тиква Мускатна 5гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Мускатна",
+    "cultivarEn": "Muscat pumpkin",
+    "botanical": "Cucurbita moschata",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1108,
+    "productId": "wc:1108",
+    "name": "Диня Кримсон 3гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Кримсон",
+    "cultivarEn": "Crimson Sweet",
+    "botanical": "Citrullus lanatus 'Crimson Sweet'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1105,
+    "productId": "wc:1105",
+    "name": "Диня Шугър Бейби 3гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Шугър Бейби",
+    "cultivarEn": "Sugar Baby",
+    "botanical": "Citrullus lanatus 'Sugar Baby'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1102,
+    "productId": "wc:1102",
+    "name": "Диня Мраморна 3гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Мраморна",
+    "cultivarEn": "Marble watermelon",
+    "botanical": "Citrullus lanatus",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1099,
+    "productId": "wc:1099",
+    "name": "Пъпеш Медена Роса 3гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Медена Роса",
+    "cultivarEn": "Honeydew",
+    "botanical": "Cucumis melo 'Honey Dew'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1096,
+    "productId": "wc:1096",
+    "name": "Пъпеш хибрид 1 F1 – 1 гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "хибрид 1 F1",
+    "cultivarEn": "Melon hybrid 1 F1",
+    "botanical": "Cucumis melo",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1093,
+    "productId": "wc:1093",
+    "name": "Пъпеш Ананас 3гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Ананас",
+    "cultivarEn": "Ananas melon",
+    "botanical": "Cucumis melo 'Ananas'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1090,
+    "productId": "wc:1090",
+    "name": "Пъпеш Видински коравци 3гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Видински коравци",
+    "cultivarEn": "Vidinski koravtsi",
+    "botanical": "Cucumis melo",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1087,
+    "productId": "wc:1087",
+    "name": "Пъпеш хибрид 15 F1 – 1гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "хибрид 15 F1",
+    "cultivarEn": "Melon hybrid 15 F1",
+    "botanical": "Cucumis melo",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1084,
+    "productId": "wc:1084",
+    "name": "Пъпеш десертен 5 – 3гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "десертен 5",
+    "cultivarEn": "Dessert melon 5",
+    "botanical": "Cucumis melo",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1080,
+    "productId": "wc:1080",
+    "name": "Пипер Люти камби 2гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Люти камби",
+    "cultivarEn": "hot blocky pepper",
+    "botanical": "Capsicum annuum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1077,
+    "productId": "wc:1077",
+    "name": "Пипер Халапеньо Jalapeño1гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Jalapeño",
+    "cultivarEn": "Jalapeño",
+    "botanical": "Capsicum annuum 'Jalapeño'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1074,
+    "productId": "wc:1074",
+    "name": "Пипер Селкси за сушене 2гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Селски за сушене",
+    "cultivarEn": "village drying pepper",
+    "botanical": "Capsicum annuum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1071,
+    "productId": "wc:1071",
+    "name": "Пипер Пловдивска Капия 2гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Пловдивска капия",
+    "cultivarEn": "Plovdivska kapia",
+    "botanical": "Capsicum annuum 'Plovdivska kapia'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1068,
+    "productId": "wc:1068",
+    "name": "Пипер Меча Лапа 2гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Меча лапа",
+    "cultivarEn": "Mecha lapa / bear paw pepper",
+    "botanical": "Capsicum annuum 'Mecha lapa'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1065,
+    "productId": "wc:1065",
+    "name": "Пипер Куртовска Капия 2гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Куртовска капия",
+    "cultivarEn": "Kurtovska kapia",
+    "botanical": "Capsicum annuum 'Kurtovska kapia'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1062,
+    "productId": "wc:1062",
+    "name": "Пипер Хисарска Капия 2гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Хисарска капия",
+    "cultivarEn": "Hisarska kapia",
+    "botanical": "Capsicum annuum 'Hisarska kapia'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1059,
+    "productId": "wc:1059",
+    "name": "Пипер Гладки Камби 2гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Гладки камби",
+    "cultivarEn": "smooth blocky pepper",
+    "botanical": "Capsicum annuum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1056,
+    "productId": "wc:1056",
+    "name": "Пипер Сиврия Опал Зи 2гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Сиврия",
+    "cultivarEn": "Sivria",
+    "botanical": "Capsicum annuum 'Sivria'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1053,
+    "productId": "wc:1053",
+    "name": "Пипер Български Ратунд 2гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Български ратунд",
+    "cultivarEn": "Bulgarian ratund",
+    "botanical": "Capsicum annuum 'Ratund'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1043,
+    "productId": "wc:1043",
+    "name": "Домати Червен Гигант Опал Зи 0,2гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Червен гигант Опал Зи",
+    "cultivarEn": "Red Giant Opal ZI",
+    "botanical": "Solanum lycopersicum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1040,
+    "productId": "wc:1040",
+    "name": "Домати Биволско сърце розово БГ 0,2гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Биволско сърце розово БГ",
+    "cultivarEn": "pink oxheart BG",
+    "botanical": "Solanum lycopersicum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1037,
+    "productId": "wc:1037",
+    "name": "Домати Розов Гигант Опал Зи 0,2гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Розов гигант Опал Зи",
+    "cultivarEn": "Pink Giant Opal ZI",
+    "botanical": "Solanum lycopersicum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1034,
+    "productId": "wc:1034",
+    "name": "Домати Опал БГ F1  0,2гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Опал БГ F1",
+    "cultivarEn": "Opal BG F1",
+    "botanical": "Solanum lycopersicum 'Opal BG'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1031,
+    "productId": "wc:1031",
+    "name": "Домати Розова Магия Опал Зи 0,2гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Розова магия Опал Зи",
+    "cultivarEn": "Pink Magic Opal ZI",
+    "botanical": "Solanum lycopersicum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1028,
+    "productId": "wc:1028",
+    "name": "Домати Аче 1гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Аче",
+    "cultivarEn": "Ace",
+    "botanical": "Solanum lycopersicum 'Ace'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1025,
+    "productId": "wc:1025",
+    "name": "Домати Трапезица 1гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Трапезица",
+    "cultivarEn": "Trapezitsa",
+    "botanical": "Solanum lycopersicum 'Trapezitsa'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1022,
+    "productId": "wc:1022",
+    "name": "Домати БГ Фантазия 0,2гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "БГ Фантазия",
+    "cultivarEn": "BG Fantasia",
+    "botanical": "Solanum lycopersicum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1019,
+    "productId": "wc:1019",
+    "name": "Домати БГ Биволско Сърце Червено 0,2гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "БГ Биволско сърце червено",
+    "cultivarEn": "red oxheart BG",
+    "botanical": "Solanum lycopersicum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1016,
+    "productId": "wc:1016",
+    "name": "Домати Черен Кримски 0,2гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Черен Кримски",
+    "cultivarEn": "Black Krim",
+    "botanical": "Solanum lycopersicum 'Black Krim'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1013,
+    "productId": "wc:1013",
+    "name": "Домати Розов Идеал 0,2гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Розов идеал",
+    "cultivarEn": "Pink Ideal",
+    "botanical": "Solanum lycopersicum 'Rozov Ideal'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1010,
+    "productId": "wc:1010",
+    "name": "Домати Елена Прима F1 0,2гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Елена Прима F1",
+    "cultivarEn": "Elena Prima F1",
+    "botanical": "Solanum lycopersicum 'Elena Prima'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1007,
+    "productId": "wc:1007",
+    "name": "Домати БГ Грамада F1 0.2гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "БГ Грамада F1",
+    "cultivarEn": "BG Gramada F1",
+    "botanical": "Solanum lycopersicum 'Gramada'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1004,
+    "productId": "wc:1004",
+    "name": "Домати Хоумстенд 0,2гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Хоумстенд",
+    "cultivarEn": "Homestead",
+    "botanical": "Solanum lycopersicum 'Homestead'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 1001,
+    "productId": "wc:1001",
+    "name": "Домати Чери оранжево 0,2гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Чери оранжево (неназован)",
+    "cultivarEn": "unnamed orange cherry",
+    "botanical": "Solanum lycopersicum",
+    "unnamed": true
+  },
+  {
+    "sourceId": 998,
+    "productId": "wc:998",
+    "name": "Домати Прекос F1 25сем",
+    "brands": [
+      "GEOSEM"
+    ],
+    "cultivar": "Прекос F1",
+    "cultivarEn": "Prekos F1",
+    "botanical": "Solanum lycopersicum 'Prekos'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 995,
+    "productId": "wc:995",
+    "name": "Домати Ком F1 25сем",
+    "brands": [
+      "GEOSEM"
+    ],
+    "cultivar": "Ком F1",
+    "cultivarEn": "Kom F1",
+    "botanical": "Solanum lycopersicum 'Kom'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 992,
+    "productId": "wc:992",
+    "name": "Домати Рила F1 25сем",
+    "brands": [
+      "GEOSEM"
+    ],
+    "cultivar": "Рила F1",
+    "cultivarEn": "Rila F1",
+    "botanical": "Solanum lycopersicum 'Rila'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 989,
+    "productId": "wc:989",
+    "name": "Домати Калина F1 25сем",
+    "brands": [
+      "GEOSEM"
+    ],
+    "cultivar": "Калина F1",
+    "cultivarEn": "Kalina F1",
+    "botanical": "Solanum lycopersicum 'Kalina'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 986,
+    "productId": "wc:986",
+    "name": "Домати Балкан F1 25сем",
+    "brands": [
+      "GEOSEM"
+    ],
+    "cultivar": "Балкан F1",
+    "cultivarEn": "Balkan F1",
+    "botanical": "Solanum lycopersicum 'Balkan'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 982,
+    "productId": "wc:982",
+    "name": "Царевица за пуканки Пломик 20гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Пломик",
+    "cultivarEn": "Plomik popcorn",
+    "botanical": "Zea mays 'Plomik'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 979,
+    "productId": "wc:979",
+    "name": "Захарна царевица Golden Batham 10гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Golden Bantam",
+    "cultivarEn": "Golden Bantam",
+    "botanical": "Zea mays 'Golden Bantam'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 976,
+    "productId": "wc:976",
+    "name": "Сладка Царевица Ерика F1 10гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Ерика F1",
+    "cultivarEn": "Erika F1",
+    "botanical": "Zea mays 'Erika'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 973,
+    "productId": "wc:973",
+    "name": "Краставици Тропикал слайсър F1 20сем",
+    "brands": [
+      "TOKITA",
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Тропикал слайсър F1",
+    "cultivarEn": "Tropical Slicer F1",
+    "botanical": "Cucumis sativus 'Tropical Slicer'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 970,
+    "productId": "wc:970",
+    "name": "Краставици Сандра F1 1гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Сандра F1",
+    "cultivarEn": "Sandra F1",
+    "botanical": "Cucumis sativus 'Sandra'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 967,
+    "productId": "wc:967",
+    "name": "Краставици корнишони Примус F1 20сем",
+    "brands": [
+      "TOKITA",
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Примус F1",
+    "cultivarEn": "Primus F1",
+    "botanical": "Cucumis sativus 'Primus'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 963,
+    "productId": "wc:963",
+    "name": "Краставици Тести Голд F1 20сем",
+    "brands": [
+      "TOKITA",
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Тести Голд F1",
+    "cultivarEn": "Tasty Gold F1",
+    "botanical": "Cucumis sativus 'Tasty Gold'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 960,
+    "productId": "wc:960",
+    "name": "Краставици корнишони Левина микс F1  2гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Левина микс F1",
+    "cultivarEn": "Levina mix F1",
+    "botanical": "Cucumis sativus 'Levina'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 957,
+    "productId": "wc:957",
+    "name": "Краставици Авангард F1 25 сем",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Авангард F1",
+    "cultivarEn": "Avangard F1",
+    "botanical": "Cucumis sativus 'Avangard'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 954,
+    "productId": "wc:954",
+    "name": "Краставици Регина корнишони F1 2гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Регина F1",
+    "cultivarEn": "Regina F1",
+    "botanical": "Cucumis sativus 'Regina'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 951,
+    "productId": "wc:951",
+    "name": "Краставици Тимор F1 Gerlinde 1гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Тимор F1 Gerlinde",
+    "cultivarEn": "Timor F1 / Gerlinde",
+    "botanical": "Cucumis sativus 'Gerlinde'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 948,
+    "productId": "wc:948",
+    "name": "Краставици Тести Кинг F1  25 сем",
+    "brands": [
+      "TOKITA",
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Тести Кинг F1",
+    "cultivarEn": "Tasty King F1",
+    "botanical": "Cucumis sativus 'Tasty King'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 945,
+    "productId": "wc:945",
+    "name": "Краставици Бейби Корнишони ТИТУС F1 1гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "ТИТУС F1",
+    "cultivarEn": "Titus F1",
+    "botanical": "Cucumis sativus 'Titus'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 942,
+    "productId": "wc:942",
+    "name": "Салатно Цвекло Бикорес 5гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Бикорес",
+    "cultivarEn": "Bikores",
+    "botanical": "Beta vulgaris 'Bikores'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 939,
+    "productId": "wc:939",
+    "name": "Пащърнак  3гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Пащърнак (неназован)",
+    "cultivarEn": "parsnip",
+    "botanical": "Pastinaca sativa",
+    "unnamed": true
+  },
+  {
+    "sourceId": 936,
+    "productId": "wc:936",
+    "name": "Броколи Калабрезе 3гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Калабрезе",
+    "cultivarEn": "Calabrese",
+    "botanical": "Brassica oleracea var. italica 'Calabrese'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 933,
+    "productId": "wc:933",
+    "name": "Зеле Червено  5гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Червено зеле (неназовано)",
+    "cultivarEn": "red cabbage",
+    "botanical": "Brassica oleracea var. capitata f. rubra",
+    "unnamed": true
+  },
+  {
+    "sourceId": 930,
+    "productId": "wc:930",
+    "name": "Брюселско Зеле 3гр.",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Брюселско зеле (неназовано)",
+    "cultivarEn": "Brussels sprouts",
+    "botanical": "Brassica oleracea var. gemmifera",
+    "unnamed": true
+  },
+  {
+    "sourceId": 927,
+    "productId": "wc:927",
+    "name": "Тиквички НУР F1 10бр. сем",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "НУР F1",
+    "cultivarEn": "NUR F1",
+    "botanical": "Cucurbita pepo 'NUR'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 924,
+    "productId": "wc:924",
+    "name": "Тиквички Патисон 3гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Патисон",
+    "cultivarEn": "pattypan",
+    "botanical": "Cucurbita pepo var. patissonina",
+    "unnamed": false
+  },
+  {
+    "sourceId": 920,
+    "productId": "wc:920",
+    "name": "Риган 0,4гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Риган (неназован)",
+    "cultivarEn": "oregano",
+    "botanical": "Origanum vulgare",
+    "unnamed": true
+  },
+  {
+    "sourceId": 917,
+    "productId": "wc:917",
+    "name": "Розмарин 0,1гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Розмарин (неназован)",
+    "cultivarEn": "rosemary",
+    "botanical": "Salvia rosmarinus",
+    "unnamed": false
+  },
+  {
+    "sourceId": 914,
+    "productId": "wc:914",
+    "name": "Мащерка 5гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Мащерка (неназована)",
+    "cultivarEn": "thyme",
+    "botanical": "Thymus vulgaris",
+    "unnamed": true
+  },
+  {
+    "sourceId": 910,
+    "productId": "wc:910",
+    "name": "Босилек 1гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Босилек (неназован)",
+    "cultivarEn": "basil",
+    "botanical": "Ocimum basilicum",
+    "unnamed": true
+  },
+  {
+    "sourceId": 907,
+    "productId": "wc:907",
+    "name": "Рукола 2гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Рукола (неназована)",
+    "cultivarEn": "rocket",
+    "botanical": "Eruca vesicaria",
+    "unnamed": true
+  },
+  {
+    "sourceId": 904,
+    "productId": "wc:904",
+    "name": "Мащерка 0,5гр",
+    "brands": [],
+    "cultivar": "Мащерка (неназована)",
+    "cultivarEn": "thyme",
+    "botanical": "Thymus vulgaris",
+    "unnamed": true
+  },
+  {
+    "sourceId": 900,
+    "productId": "wc:900",
+    "name": "Магданоз Къдрав 5гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Къдрав магданоз",
+    "cultivarEn": "curly parsley",
+    "botanical": "Petroselinum crispum var. crispum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 897,
+    "productId": "wc:897",
+    "name": "Спанак зимен 30гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Зимен спанак (неназован)",
+    "cultivarEn": "winter spinach",
+    "botanical": "Spinacia oleracea",
+    "unnamed": true
+  },
+  {
+    "sourceId": 894,
+    "productId": "wc:894",
+    "name": "Бейби спанак 20гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Бейби спанак (неназован)",
+    "cultivarEn": "baby spinach",
+    "botanical": "Spinacia oleracea",
+    "unnamed": true
+  },
+  {
+    "sourceId": 890,
+    "productId": "wc:890",
+    "name": "Репички Френска закуска 5гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Френска закуска",
+    "cultivarEn": "French Breakfast",
+    "botanical": "Raphanus sativus 'French Breakfast'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 888,
+    "productId": "wc:888",
+    "name": "Репички ЧБО 5гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "ЧБО",
+    "cultivarEn": "CHBO radish",
+    "botanical": "Raphanus sativus",
+    "unnamed": false
+  },
+  {
+    "sourceId": 885,
+    "productId": "wc:885",
+    "name": "Репички Червени кръгли 5гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Червени кръгли (неназовани)",
+    "cultivarEn": "round red radish",
+    "botanical": "Raphanus sativus",
+    "unnamed": true
+  },
+  {
+    "sourceId": 882,
+    "productId": "wc:882",
+    "name": "Репички Сакса 5гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Сакса",
+    "cultivarEn": "Saxa",
+    "botanical": "Raphanus sativus 'Saxa'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 879,
+    "productId": "wc:879",
+    "name": "Моркови Тушон 10гр",
+    "brands": [
+      "ОПАЛ ЗИ"
+    ],
+    "cultivar": "Тушон",
+    "cultivarEn": "Touchon",
+    "botanical": "Daucus carota 'Touchon'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 700,
+    "productId": "wc:700",
+    "name": "Пипер Рибка традиция Профи лайн 0.5гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Рибка традиция",
+    "cultivarEn": "Ribka tradition pepper",
+    "botanical": "Capsicum annuum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 697,
+    "productId": "wc:697",
+    "name": "Пипер Царска камба Профи лайн 1гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Царска камба",
+    "cultivarEn": "Tsarska kamba",
+    "botanical": "Capsicum annuum 'Tsarska kamba'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 694,
+    "productId": "wc:694",
+    "name": "Пипер Салатина Профи лайн 1гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Салатина",
+    "cultivarEn": "Salatina",
+    "botanical": "Capsicum annuum 'Salatina'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 691,
+    "productId": "wc:691",
+    "name": "Пипер Царска Капия Профи лайн 2гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Царска капия",
+    "cultivarEn": "Tsarska kapia",
+    "botanical": "Capsicum annuum 'Tsarska kapia'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 688,
+    "productId": "wc:688",
+    "name": "Фасул Капитано 50гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Капитано",
+    "cultivarEn": "Capitano",
+    "botanical": "Phaseolus vulgaris 'Capitano'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 685,
+    "productId": "wc:685",
+    "name": "Фасул Лорин 50гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Лорин",
+    "cultivarEn": "Lorin",
+    "botanical": "Phaseolus vulgaris 'Lorin'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 683,
+    "productId": "wc:683",
+    "name": "Грах Ран 1 200гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Ран 1",
+    "cultivarEn": "Ran 1",
+    "botanical": "Pisum sativum 'Ran 1'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 680,
+    "productId": "wc:680",
+    "name": "Бакла Супер Гуадудулче 50гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Супер Гуадудулче",
+    "cultivarEn": "Super Aquadulce",
+    "botanical": "Vicia faba 'Aquadulce'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 677,
+    "productId": "wc:677",
+    "name": "Бамя Клемсон 3гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Клемсон",
+    "cultivarEn": "Clemson Spineless",
+    "botanical": "Abelmoschus esculentus 'Clemson Spineless'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 674,
+    "productId": "wc:674",
+    "name": "Манголд Микс 3гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Манголд микс",
+    "cultivarEn": "chard mix",
+    "botanical": "Beta vulgaris subsp. vulgaris",
+    "unnamed": false
+  },
+  {
+    "sourceId": 673,
+    "productId": "wc:673",
+    "name": "Салатно цвекло Кестрел 100бр сем",
+    "brands": [
+      "САКАТА SAKATA"
+    ],
+    "cultivar": "Кестрел",
+    "cultivarEn": "Kestrel",
+    "botanical": "Beta vulgaris 'Kestrel'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 670,
+    "productId": "wc:670",
+    "name": "Салатно цвекло Детройт 3гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Детройт",
+    "cultivarEn": "Detroit Dark Red",
+    "botanical": "Beta vulgaris 'Detroit Dark Red'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 667,
+    "productId": "wc:667",
+    "name": "Алабаш Деликатес син 3гр",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Деликатес син",
+    "cultivarEn": "Delikates blue kohlrabi",
+    "botanical": "Brassica oleracea var. gongylodes 'Delikates Blauer'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 664,
+    "productId": "wc:664",
+    "name": "Салата Айсберг 2гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Айсберг",
+    "cultivarEn": "Iceberg",
+    "botanical": "Lactuca sativa var. capitata",
+    "unnamed": false
+  },
+  {
+    "sourceId": 661,
+    "productId": "wc:661",
+    "name": "Салата Лоло Роса 2гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Лоло Роса",
+    "cultivarEn": "Lollo Rossa",
+    "botanical": "Lactuca sativa 'Lollo Rossa'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 658,
+    "productId": "wc:658",
+    "name": "Салата Лоло Бионда 1.5гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Лоло Бионда",
+    "cultivarEn": "Lollo Bionda",
+    "botanical": "Lactuca sativa 'Lollo Bionda'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 655,
+    "productId": "wc:655",
+    "name": "Салата Зимна маслена глава 2гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Зимна маслена глава",
+    "cultivarEn": "winter butterhead",
+    "botanical": "Lactuca sativa var. capitata",
+    "unnamed": false
+  },
+  {
+    "sourceId": 652,
+    "productId": "wc:652",
+    "name": "Праз Старозагорски Камуш БГ 2гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Старозагорски камуш",
+    "cultivarEn": "Starozagorski kamush",
+    "botanical": "Allium porrum 'Starozagorski kamush'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 649,
+    "productId": "wc:649",
+    "name": "Целина Гигант Прага – главеста 2гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Гигант Прага",
+    "cultivarEn": "Giant Prague",
+    "botanical": "Apium graveolens var. rapaceum 'Giant Prague'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 646,
+    "productId": "wc:646",
+    "name": "Репички Глориета Хоби F1 400бр сем",
+    "brands": [
+      "САКАТА SAKATA"
+    ],
+    "cultivar": "Глориета F1",
+    "cultivarEn": "Glorietta F1",
+    "botanical": "Raphanus sativus 'Glorietta'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 643,
+    "productId": "wc:643",
+    "name": "Репички червени едри 10гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "червени едри (неназовани)",
+    "cultivarEn": "large red radish",
+    "botanical": "Raphanus sativus",
+    "unnamed": true
+  },
+  {
+    "sourceId": 640,
+    "productId": "wc:640",
+    "name": "Моркови Жълти 3гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Жълти моркови (неназовани)",
+    "cultivarEn": "yellow carrot",
+    "botanical": "Daucus carota",
+    "unnamed": true
+  },
+  {
+    "sourceId": 639,
+    "productId": "wc:639",
+    "name": "Моркови Курода Шантене Хоби 5 гр.",
+    "brands": [
+      "САКАТА SAKATA"
+    ],
+    "cultivar": "Курода Шантене",
+    "cultivarEn": "Kuroda Chantenay",
+    "botanical": "Daucus carota 'Kuroda'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 636,
+    "productId": "wc:636",
+    "name": "Моркови Нантски 10гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Нантски",
+    "cultivarEn": "Nantes",
+    "botanical": "Daucus carota 'Nantes'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 635,
+    "productId": "wc:635",
+    "name": "Тиквички Блек бюти 5гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Блек бюти",
+    "cultivarEn": "Black Beauty",
+    "botanical": "Cucurbita pepo 'Black Beauty'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 632,
+    "productId": "wc:632",
+    "name": "Тиквички Изобилна 10гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Изобилна",
+    "cultivarEn": "Izobilna",
+    "botanical": "Cucurbita pepo 'Izobilna'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 629,
+    "productId": "wc:629",
+    "name": "Зеле Балкан 5гр.",
+    "brands": [],
+    "cultivar": "Балкан",
+    "cultivarEn": "Balkan cabbage",
+    "botanical": "Brassica oleracea 'Balkan'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 626,
+    "productId": "wc:626",
+    "name": "Зеле Кьосе 5гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Кьосе",
+    "cultivarEn": "Kyose",
+    "botanical": "Brassica oleracea 'Kyose'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 623,
+    "productId": "wc:623",
+    "name": "Броколи Маратон хоби 60бр сем",
+    "brands": [
+      "САКАТА SAKATA"
+    ],
+    "cultivar": "Маратон",
+    "cultivarEn": "Marathon F1",
+    "botanical": "Brassica oleracea var. italica 'Marathon'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 620,
+    "productId": "wc:620",
+    "name": "Пипер Слоново ухо SUPERIOR  2гр.",
+    "brands": [
+      "SUPERIOR"
+    ],
+    "cultivar": "Слоново ухо",
+    "cultivarEn": "Elephant ear pepper",
+    "botanical": "Capsicum annuum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 616,
+    "productId": "wc:616",
+    "name": "Патладжан Раниа F1 Профи лайн 20бр сем",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Раниа F1",
+    "cultivarEn": "Rania F1",
+    "botanical": "Solanum melongena 'Rania'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 613,
+    "productId": "wc:613",
+    "name": "Патладжан Класик F1 Профи лайн 40бр сем",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Класик F1",
+    "cultivarEn": "Classic F1",
+    "botanical": "Solanum melongena 'Classic'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 610,
+    "productId": "wc:610",
+    "name": "Пипер Каптур F1 Профи лайн 20бр. сем",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Каптур F1",
+    "cultivarEn": "Capture F1",
+    "botanical": "Capsicum annuum 'Capture'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 597,
+    "productId": "wc:597",
+    "name": "Моркови кръгли екзотични 3г",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "кръгли екзотични",
+    "cultivarEn": "round exotic carrot",
+    "botanical": "Daucus carota",
+    "unnamed": true
+  },
+  {
+    "sourceId": 558,
+    "productId": "wc:558",
+    "name": "Пипер Рибки БГ леко люти 5гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Рибки БГ леко люти",
+    "cultivarEn": "BG mildly hot fish pepper",
+    "botanical": "Capsicum annuum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 557,
+    "productId": "wc:557",
+    "name": "Пипер Чорбаджийски 5гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Чорбаджийски",
+    "cultivarEn": "Chorbadzhiyski",
+    "botanical": "Capsicum annuum 'Chorbadzhiyski'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 552,
+    "productId": "wc:552",
+    "name": "Пипер Чорбаджийски рибки F1 Профи лайн 1гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Чорбаджийски рибки F1",
+    "cultivarEn": "Chorbadzhiyski ribki F1",
+    "botanical": "Capsicum annuum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 551,
+    "productId": "wc:551",
+    "name": "Пипер лют оранжев Чорбаджийски F1 Профи лайн 1 гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "лют оранжев Чорбаджийски F1",
+    "cultivarEn": "orange hot Chorbadzhiyski F1",
+    "botanical": "Capsicum annuum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 547,
+    "productId": "wc:547",
+    "name": "Краставици Тести Кинг F1 20 сем",
+    "brands": [
+      "TOKITA",
+      "Флориян"
+    ],
+    "cultivar": "Тести Кинг F1",
+    "cultivarEn": "Tasty King F1",
+    "botanical": "Cucumis sativus 'Tasty King'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 546,
+    "productId": "wc:546",
+    "name": "Краставици Тести Голд F1 Профи лайн 20сем",
+    "brands": [
+      "TOKITA",
+      "Флориян"
+    ],
+    "cultivar": "Тести Голд F1",
+    "cultivarEn": "Tasty Gold F1",
+    "botanical": "Cucumis sativus 'Tasty Gold'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 545,
+    "productId": "wc:545",
+    "name": "Краставици Тести Грийн F1 25сем",
+    "brands": [
+      "САКАТА SAKATA"
+    ],
+    "cultivar": "Тести Грийн F1",
+    "cultivarEn": "Tasty Green F1",
+    "botanical": "Cucumis sativus 'Tasty Green'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 541,
+    "productId": "wc:541",
+    "name": "Краставици Гергана 5гр",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Гергана",
+    "cultivarEn": "Gergana",
+    "botanical": "Cucumis sativus 'Gergana'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 538,
+    "productId": "wc:538",
+    "name": "Краставици Сандра F1 Профи лайн 1гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Сандра F1",
+    "cultivarEn": "Sandra F1",
+    "botanical": "Cucumis sativus 'Sandra'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 535,
+    "productId": "wc:535",
+    "name": "Краставици Гизда Крокодилки 1гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Гизда Крокодилки",
+    "cultivarEn": "Gizda Krokodilki",
+    "botanical": "Cucumis sativus 'Gizda'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 532,
+    "productId": "wc:532",
+    "name": "Краставици Флорияна F1 Профи лайн 20сем",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Флорияна F1",
+    "cultivarEn": "Floriana F1",
+    "botanical": "Cucumis sativus 'Floriana'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 528,
+    "productId": "wc:528",
+    "name": "Корнишони Екселсиор F1 Профи лайн 20бр сем",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Екселсиор F1",
+    "cultivarEn": "Excelsior F1",
+    "botanical": "Cucumis sativus 'Excelsior'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 524,
+    "productId": "wc:524",
+    "name": "Целина Листна 2гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Листна целина (неназована)",
+    "cultivarEn": "leaf celery",
+    "botanical": "Apium graveolens var. secalinum",
+    "unnamed": true
+  },
+  {
+    "sourceId": 521,
+    "productId": "wc:521",
+    "name": "Чубрица Местна 5гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Местна чубрица",
+    "cultivarEn": "local summer savory",
+    "botanical": "Satureja hortensis",
+    "unnamed": false
+  },
+  {
+    "sourceId": 518,
+    "productId": "wc:518",
+    "name": "Копър Местен 5гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Местен копър",
+    "cultivarEn": "local dill",
+    "botanical": "Anethum graveolens",
+    "unnamed": false
+  },
+  {
+    "sourceId": 515,
+    "productId": "wc:515",
+    "name": "Магданоз Италиянски гигант 10гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Италиянски гигант",
+    "cultivarEn": "Italian Giant parsley",
+    "botanical": "Petroselinum crispum var. neapolitanum 'Gigante d'Italia'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 512,
+    "productId": "wc:512",
+    "name": "Джоджен Флориян 0,1гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Джоджен",
+    "cultivarEn": "spearmint",
+    "botanical": "Mentha spicata",
+    "unnamed": false
+  },
+  {
+    "sourceId": 509,
+    "productId": "wc:509",
+    "name": "Мента Флориян 0,1гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Мента (неназована)",
+    "cultivarEn": "mint",
+    "botanical": "Mentha",
+    "unnamed": true
+  },
+  {
+    "sourceId": 507,
+    "productId": "wc:507",
+    "name": "Девисил Флориян 0,5гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Девисил",
+    "cultivarEn": "lovage",
+    "botanical": "Levisticum officinale",
+    "unnamed": false
+  },
+  {
+    "sourceId": 504,
+    "productId": "wc:504",
+    "name": "Босилек Флориян 1гр.",
+    "brands": [
+      "Флориан"
+    ],
+    "cultivar": "Босилек (неназован)",
+    "cultivarEn": "basil",
+    "botanical": "Ocimum basilicum",
+    "unnamed": true
+  },
+  {
+    "sourceId": 501,
+    "productId": "wc:501",
+    "name": "Домати Гарденерс Делайт 0,2гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Гарденерс Делайт",
+    "cultivarEn": "Gardener's Delight",
+    "botanical": "Solanum lycopersicum 'Gardener's Delight'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 497,
+    "productId": "wc:497",
+    "name": "Домати огнено чери F1 Профи лайн 50бр. сем",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "огнено чери F1",
+    "cultivarEn": "Fire Cherry F1",
+    "botanical": "Solanum lycopersicum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 494,
+    "productId": "wc:494",
+    "name": "Домати Шоколадова чушка F1 Профи лайн 50бр. сем",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Шоколадова чушка F1",
+    "cultivarEn": "Chocolate Pepper F1",
+    "botanical": "Solanum lycopersicum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 491,
+    "productId": "wc:491",
+    "name": "Домати Бабино чудо F1 Профи лайн 0,3гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Бабино чудо F1",
+    "cultivarEn": "Babino chudo F1",
+    "botanical": "Solanum lycopersicum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 488,
+    "productId": "wc:488",
+    "name": "Домати Розамакс",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Розамакс",
+    "cultivarEn": "Rosamax",
+    "botanical": "Solanum lycopersicum 'Rosamax'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 484,
+    "productId": "wc:484",
+    "name": "Домати Меделина F1 профи лайн 0,2гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Меделина F1",
+    "cultivarEn": "Medelina F1",
+    "botanical": "Solanum lycopersicum 'Medelina'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 481,
+    "productId": "wc:481",
+    "name": "Домати Розов дар F1 профи лайн 0,2гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Розов дар F1",
+    "cultivarEn": "Rozov dar F1",
+    "botanical": "Solanum lycopersicum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 478,
+    "productId": "wc:478",
+    "name": "Домат Червен градински F1 0,3гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Червен градински F1",
+    "cultivarEn": "Red Garden F1",
+    "botanical": "Solanum lycopersicum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 475,
+    "productId": "wc:475",
+    "name": "Домат Момини сълзи F1 профи лайн 0,2гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Момини сълзи F1",
+    "cultivarEn": "Momini salzi F1",
+    "botanical": "Solanum lycopersicum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 472,
+    "productId": "wc:472",
+    "name": "Домат Български трапезен F1 Профи лайн 50бр. сем",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Български трапезен F1",
+    "cultivarEn": "Bulgarian table F1",
+    "botanical": "Solanum lycopersicum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 469,
+    "productId": "wc:469",
+    "name": "Домати Николина F1 Профи лайн 0,2гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Николина F1",
+    "cultivarEn": "Nikolina F1",
+    "botanical": "Solanum lycopersicum 'Nikolina'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 466,
+    "productId": "wc:466",
+    "name": "Домати Паулина Профи лайн 0,2гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Паулина",
+    "cultivarEn": "Paulina",
+    "botanical": "Solanum lycopersicum 'Paulina'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 463,
+    "productId": "wc:463",
+    "name": "Домати Ръгби F1 25 бр. сем",
+    "brands": [
+      "GEOSEM"
+    ],
+    "cultivar": "Ръгби F1",
+    "cultivarEn": "Rugby F1",
+    "botanical": "Solanum lycopersicum 'Rugby'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 460,
+    "productId": "wc:460",
+    "name": "Домати Трой F1 20бр. семена",
+    "brands": [
+      "САКАТА SAKATA"
+    ],
+    "cultivar": "Трой F1",
+    "cultivarEn": "Troy F1",
+    "botanical": "Solanum lycopersicum 'Troy'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 457,
+    "productId": "wc:457",
+    "name": "Домати Миляна Флориян 1гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Миляна",
+    "cultivarEn": "Milyana",
+    "botanical": "Solanum lycopersicum 'Milyana'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 342,
+    "productId": "wc:342",
+    "name": "Домат Сърцето на Албенга 0,5гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Сърцето на Албенга",
+    "cultivarEn": "Cuore di Bue di Albenga",
+    "botanical": "Solanum lycopersicum 'Cuore di Bue'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 339,
+    "productId": "wc:339",
+    "name": "Домат Рио Гранде Флориян 1гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Рио Гранде",
+    "cultivarEn": "Rio Grande",
+    "botanical": "Solanum lycopersicum 'Rio Grande'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 336,
+    "productId": "wc:336",
+    "name": "Домати Чери Жълт Крушовиден Флориян 0,2гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Чери жълт крушовиден",
+    "cultivarEn": "Yellow Pear",
+    "botanical": "Solanum lycopersicum 'Yellow Pear'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 333,
+    "productId": "wc:333",
+    "name": "Домати Рома 1гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Рома",
+    "cultivarEn": "Roma",
+    "botanical": "Solanum lycopersicum 'Roma'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 330,
+    "productId": "wc:330",
+    "name": "Домати Сан Марцано 0,3гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Сан Марцано",
+    "cultivarEn": "San Marzano",
+    "botanical": "Solanum lycopersicum 'San Marzano'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 325,
+    "productId": "wc:325",
+    "name": "Домати Трапезица 1гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Трапезица",
+    "cultivarEn": "Trapezitsa",
+    "botanical": "Solanum lycopersicum 'Trapezitsa'",
+    "unnamed": false
+  },
+  {
+    "sourceId": 322,
+    "productId": "wc:322",
+    "name": "Домати Биволско сърце червено БГ 50 сем",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Биволско сърце червено БГ",
+    "cultivarEn": "red oxheart BG",
+    "botanical": "Solanum lycopersicum",
+    "unnamed": false
+  },
+  {
+    "sourceId": 319,
+    "productId": "wc:319",
+    "name": "Домати Идеал 0,5гр.",
+    "brands": [
+      "Флориян"
+    ],
+    "cultivar": "Идеал",
+    "cultivarEn": "Ideal",
+    "botanical": "Solanum lycopersicum 'Ideal'",
+    "unnamed": false
+  }
+]

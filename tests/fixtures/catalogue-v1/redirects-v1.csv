@@ -1,0 +1,4 @@
+source_path,target_path,status
+/legacy-synthetic,/shop/synthetic-sample,301
+/retained-synthetic,/retained-synthetic,200
+/removed-synthetic,,410

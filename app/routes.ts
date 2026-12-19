@@ -1,0 +1,26 @@
+﻿import { type RouteConfig, index, route } from "@react-router/dev/routes";
+
+export default [
+  index("routes/home.tsx"),
+  route("shop", "routes/shop.tsx"),
+  route("produkt/:slug", "routes/catalogue-product.tsx"),
+  route("journal", "routes/journal.tsx"),
+  route("journal/:slug", "routes/journal-article.tsx"),
+  route("calendar", "routes/calendar.tsx"),
+  route("garden-planner", "routes/garden-planner.tsx"),
+  route("admin/login", "routes/admin.login.tsx"),
+  route("admin/logout", "routes/admin.logout.tsx"),
+  route("admin", "routes/admin._index.tsx"),
+  route("admin/products", "routes/admin.products.tsx"),
+  route("admin/products/:id", "routes/admin.product.tsx"),
+  route("admin/inventory", "routes/admin.inventory.tsx"),
+  route("admin/content", "routes/admin.content.tsx"),
+  route("admin/content/posts/new", "routes/admin.content.post-new.tsx"),
+  route("admin/content/posts/:id", "routes/admin.content.post.tsx"),
+  route("admin/content/calendar/new", "routes/admin.content.calendar-new.tsx"),
+  route("admin/content/calendar/:id", "routes/admin.content.calendar.tsx"),
+  route("healthz", "routes/healthz.ts"),
+  route("robots.txt", "routes/robots.txt.ts"),
+  route(":archive/*", "routes/catalogue-archive.tsx"),
+  route("*", "routes/not-found.tsx"),
+] satisfies RouteConfig;

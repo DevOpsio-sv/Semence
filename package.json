@@ -1,0 +1,53 @@
+{
+  "name": "semence",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "react-router dev",
+    "build": "react-router build",
+    "start": "wrangler dev --port 5173",
+    "preview": "npm run build && wrangler dev --port 5173",
+    "typecheck": "wrangler types && react-router typegen && tsc -b",
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "test:e2e:p02b": "playwright test -c playwright.p02b.config.ts",
+    "test:e2e:p02c": "playwright test -c playwright.p02c.config.ts",
+    "test:e2e:install": "playwright install chromium",
+    "db:migrate:local": "wrangler d1 migrations apply semence-db --local",
+    "catalogue:dry-run": "node scripts/catalogue-dry-run.ts",
+    "catalogue:public": "node scripts/catalogue-public.ts",
+    "catalogue:media": "node scripts/catalogue-media.ts",
+    "catalogue:illustrations": "node scripts/catalogue-photography.ts",
+    "catalogue:photography": "node scripts/catalogue-photography.ts",
+    "deploy": "echo DEPLOY_DISABLED_P00_NO_REMOTE_DEPLOYMENT && exit 1",
+    "cf-typegen": "wrangler types"
+  },
+  "dependencies": {
+    "isbot": "^5.1.36",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.4"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.1",
+    "@eslint/js": "^9.39.4",
+    "@playwright/test": "^1.59.1",
+    "@react-router/dev": "^8.5.4",
+    "@tailwindcss/vite": "^4.2.2",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.4",
+    "globals": "^17.6.0",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.2.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.58.0",
+    "vite": "^8.0.3",
+    "vitest": "^4.1.4",
+    "wrangler": "^4.176.0"
+  }
+}
