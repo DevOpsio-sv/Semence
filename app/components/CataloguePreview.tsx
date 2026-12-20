@@ -135,46 +135,6 @@ function filterLink(data: BrowseData, changes: Record<string, string>) {
   return params.size ? `/shop?${params}` : "/shop";
 }
 
-function Filters({ data }: { data: BrowseData }) {
-  return (
-    <Form className="catalogue-filters" method="get" action="/shop" key={filterLink(data, {})}>
-      {data.query && <input type="hidden" name="q" value={data.query} />}
-      <label>Категория
-        <select name="category" defaultValue={data.category?.slug ?? ""}>
-          <option value="">Всички категории</option>
-          {data.categories.map((term) => <option key={term.slug} value={term.slug}>
-            {term.parent_slug ? "↳ " : ""}{term.name} ({term.total})
-          </option>)}
-        </select>
-      </label>
-      <label>Култура или група
-        <select name="crop" defaultValue={data.crop}>
-          <option value="">Всички групи</option>
-          {data.crops.map((crop) => <option key={crop}>{crop}</option>)}
-        </select>
-      </label>
-      <label>Марка
-        <select name="brand" defaultValue={data.brand?.id ?? ""}>
-          <option value="">Всички марки</option>
-          {data.brands.map(({ id, name, total }) => <option key={id} value={id}>{name} ({total})</option>)}
-        </select>
-      </label>
-      <label>Вид опаковка
-        <select name="pack" defaultValue={data.pack}>
-          <option value="">Всички опаковки</option>
-          {Object.entries(packLabels).map(([unit, label]) => <option key={unit} value={unit}>{label}</option>)}
-        </select>
-      </label>
-      <fieldset className="catalogue-price-range">
-        <legend>Цена, EUR</legend>
-        <label>От<input name="min" inputMode="decimal" maxLength={20} defaultValue={data.min} /></label>
-        <label>До<input name="max" inputMode="decimal" maxLength={20} defaultValue={data.max} /></label>
-      </fieldset>
-      <button className="btn-primary" type="submit">Приложи филтрите</button>
-    </Form>
-  );
-}
-
 function SortToolbar({ data }: { data: BrowseData }) {
   const hidden = Object.entries(filterValues(data)).filter(([key, value]) => key !== "sort" && value);
   return (
@@ -215,10 +175,6 @@ export function CataloguePreview({ data }: { data: BrowseData }) {
           ))}
         </nav>
         <div className="catalogue-layout">
-          <aside className="catalogue-sidebar" aria-labelledby="catalogue-filter-title">
-            <h2 id="catalogue-filter-title">Филтри</h2>
-            <Filters data={data} />
-          </aside>
           <section aria-labelledby="catalogue-results-title" aria-busy={pending}>
             <Form role="search" aria-label="Търсене в каталога" className="seed-search" method="get" action="/shop">
               {Object.entries(filterValues(data)).filter(([key, value]) => key !== "q" && value).map(([key, value]) =>
@@ -227,10 +183,6 @@ export function CataloguePreview({ data }: { data: BrowseData }) {
                 aria-label="Търси семена" maxLength={120} placeholder="Търси по име, култура или марка…" />
               <button type="submit" aria-label="Търси"><Icon name="search" /></button>
             </Form>
-            <details className="catalogue-mobile-filters">
-              <summary>Филтри</summary>
-              <Filters data={data} />
-            </details>
             <div className="catalogue-results-bar">
               <h2 id="catalogue-results-title">{number.format(data.count)} {data.count === 1 ? "продукт" : "продукта"}</h2>
               <div className="catalogue-toolbar-actions">

@@ -228,13 +228,11 @@ test("pages reference only local responsive image sources", async ({ page }) => 
   }
 });
 
-test("no-JavaScript mobile filtering remains usable without overlay labels", async ({ page, browser, baseURL }) => {
+test("no-JavaScript mobile catalogue browsing remains usable without overlay labels", async ({ page, browser, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/shop?category=domati");
-  const details = page.locator("details.catalogue-mobile-filters");
-  await expect(details).toBeVisible();
-  await expect(details.locator("summary")).toHaveText("Филтри");
-  await expect(page.locator(".catalogue-sidebar")).toBeHidden();
+  await expect(page.getByRole("heading", { name: "Филтри" })).toHaveCount(0);
+  await expect(page.locator(".catalogue-sidebar, .catalogue-mobile-filters")).toHaveCount(0);
   await expect(page.locator(".catalogue-photo-label")).toHaveCount(0);
 
   const context = await browser.newContext({
@@ -249,12 +247,8 @@ test("no-JavaScript mobile filtering remains usable without overlay labels", asy
     const columns = await noJs.locator(".catalogue-grid").evaluate((grid) =>
       getComputedStyle(grid).gridTemplateColumns.split(" ").length);
     expect(columns).toBe(2);
-    const detailsNoJs = noJs.locator("details.catalogue-mobile-filters");
-    await detailsNoJs.locator("summary").click();
-    await expect(detailsNoJs).toHaveAttribute("open", "");
-    await detailsNoJs.locator("select[name='category']").selectOption("piper");
-    await detailsNoJs.getByRole("button", { name: "Приложи филтрите" }).click();
-    await expect(noJs).toHaveURL(/category=piper/);
+    await noJs.getByRole("navigation", { name: "Категории в каталога" }).getByRole("link", { name: /Пипер\/Чушки/ }).click();
+    await expect(noJs).toHaveURL(/category=/);
     await expect(noJs.getByRole("heading", { level: 1 })).toHaveText("Пипер/Чушки");
 
     await noJs.goto("/shop?q=" + encodeURIComponent("Рома"));
@@ -295,8 +289,7 @@ for (const [width, columns] of [[320, 2], [390, 2], [768, 3], [1024, 4], [1440, 
         minRatio: Math.min(...photos),
         maxRatio: Math.max(...photos),
         clipped,
-        sidebarVisible: getComputedStyle(document.querySelector(".catalogue-sidebar") as Element).display !== "none",
-        mobileFiltersVisible: getComputedStyle(document.querySelector(".catalogue-mobile-filters") as Element).display !== "none",
+        filterUiCount: document.querySelectorAll(".catalogue-sidebar, .catalogue-mobile-filters").length,
       };
     });
     expect(metrics.columns).toBe(columns);
@@ -304,8 +297,7 @@ for (const [width, columns] of [[320, 2], [390, 2], [768, 3], [1024, 4], [1440, 
     expect(metrics.maxRatio).toBeLessThan(1.37);
     expect(new Set(metrics.heights).size).toBe(1);
     expect(metrics.clipped).toBe(false);
-    expect(metrics.sidebarVisible).toBe(width >= 1024);
-    expect(metrics.mobileFiltersVisible).toBe(width < 1024);
+    expect(metrics.filterUiCount).toBe(0);
   });
 }
 

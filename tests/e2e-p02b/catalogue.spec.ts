@@ -75,13 +75,12 @@ test("shop listing is SSR, searchable, filterable, sortable and paginated", asyn
 
   await page.goto("/shop?category=domati");
   await expect(page.locator("h1")).toHaveText("Домати");
-  await expect(page.locator(".catalogue-sidebar select[name='category']")).toHaveValue("domati");
+  await expect(page.locator(".catalogue-categories a[aria-current='page']")).toContainText("Домати");
   await expect(page.locator("#catalogue-results-title")).toContainText("45");
 
   await page.goto("/shop?brand=30");
   await expect(page.locator("h1")).toHaveText("TOKITA");
   await expect(page.locator(".catalogue-card")).toHaveCount(6);
-  await expect(page.locator(".catalogue-sidebar select[name='brand']")).toHaveValue("30");
 
   await page.goto("/shop?sort=price-up");
   const ascending = await page.locator(".catalogue-card-bottom strong").allTextContents();
@@ -102,7 +101,7 @@ test("shop listing is SSR, searchable, filterable, sortable and paginated", asyn
   }
 
   await page.goto("/shop?pack=g");
-  await expect(page.locator(".catalogue-sidebar select[name='pack']")).toHaveValue("g");
+  await expect(page).toHaveURL(/pack=g/);
   await expect(page.locator(".catalogue-card").first()).toBeVisible();
 
   await page.goto("/shop?min=abc");
@@ -211,21 +210,14 @@ test("duplicate-like Prekos records keep distinct URLs and titles", async ({ pag
   expect(new Set(titles).size).toBe(2);
 });
 
-test("mobile filters, keyboard access and no-JS SSR browsing work", async ({ page, browser, baseURL }) => {
+test("mobile category navigation, keyboard access and no-JS SSR browsing work", async ({ page, browser, baseURL }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/shop?category=domati");
-  const details = page.locator("details.catalogue-mobile-filters");
-  await expect(details).toBeVisible();
-  await expect(page.locator(".catalogue-sidebar")).toBeHidden();
-  const summary = details.locator("summary");
-  await summary.focus();
-  await page.keyboard.press("Enter");
-  await expect(details).toHaveAttribute("open", "");
-  const mobileCategory = details.locator("select[name='category']");
-  await mobileCategory.focus();
-  await mobileCategory.selectOption("piper");
-  await details.getByRole("button", { name: "Приложи филтрите" }).click();
-  await expect(page).toHaveURL(/category=piper/);
+  await expect(page.getByRole("heading", { name: "Филтри" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Приложи филтрите" })).toHaveCount(0);
+  await expect(page.locator(".catalogue-sidebar, .catalogue-mobile-filters")).toHaveCount(0);
+  await page.getByRole("navigation", { name: "Категории в каталога" }).getByRole("link", { name: /Пипер\/Чушки/ }).click();
+  await expect(page).toHaveURL(/category=/);
   await expect(page.locator("h1")).toHaveText("Пипер/Чушки");
   await expect(page.locator(".catalogue-pages a[rel='next']")).toBeVisible();
 

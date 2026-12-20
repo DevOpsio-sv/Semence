@@ -6,10 +6,6 @@ import { Logo } from "./Logo";
 import { SeedSearch } from "./SeedSearch";
 
 const catalogueLinks = [
-  { to: shopUrl(vegetables.slug), label: vegetables.label },
-  { to: shopUrl("podpravki"), label: "Подправки" },
-  { to: shopUrl("cvetya"), label: "Цветя" },
-  { to: shopUrl("dini"), label: "Дини и пъпеши" },
   { to: "/calendar", label: "Градински календар" },
   { to: "/garden-planner", label: "Градински планер" },
   { to: "/journal", label: "Съвети" },
