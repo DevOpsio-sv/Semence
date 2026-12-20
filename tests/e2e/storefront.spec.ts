@@ -36,7 +36,7 @@ test("mobile menu opens with the keyboard, dismisses with Escape and closes afte
 
 test("category selection and search share URL state and can be cleared", async ({ page, request }) => {
   await page.goto("/");
-  await page.locator(".crop-grid").getByRole("link", { name: "Домати", exact: true }).click();
+  await page.locator(".category-scroller").getByRole("link", { name: "Домати", exact: true }).click();
   await expect(page).toHaveURL(/\/shop\?category=domati$/);
   await expect(page.getByText("Категория: Домати")).toBeVisible();
 
@@ -71,9 +71,8 @@ test("native search and links work without JavaScript", async ({ browser, baseUR
   try {
     const page = await context.newPage();
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Всяка градина започва със семенце.");
-    await page.locator("summary").filter({ hasText: "Меню" }).click();
-    const search = page.getByRole("search", { name: "Търсене в мобилното меню" }).getByRole("searchbox");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Семена за градината");
+    const search = page.getByRole("search", { name: "Търсене на продукти" }).getByRole("searchbox");
     await search.fill("подправки");
     await search.press("Enter");
     await expect(page.getByText("Търсене: „подправки“")).toBeVisible();
@@ -84,16 +83,16 @@ test("native search and links work without JavaScript", async ({ browser, baseUR
 });
 
 const viewports = [
-  { width: 320, height: 740, source: "hero-harvest-mobile.webp", dimensions: [760, 1060] },
-  { width: 390, height: 844, source: "hero-harvest-mobile.webp", dimensions: [760, 1060] },
-  { width: 768, height: 1024, source: "hero-harvest-medium.webp", dimensions: [1100, 472] },
-  { width: 1024, height: 768, source: "hero-harvest-medium.webp", dimensions: [1100, 472] },
-  { width: 1440, height: 900, source: "hero-harvest.webp", dimensions: [1800, 773] },
-  { width: 1920, height: 1080, source: "hero-harvest.webp", dimensions: [1800, 773] },
+  { width: 320, height: 720 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
+  { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
 ];
 
-for (const { width, height, source, dimensions } of viewports) {
-  test(`hero art direction and local assets at ${width}px`, async ({ page, baseURL }) => {
+for (const { width, height } of viewports) {
+  test(`storefront chrome and local assets at ${width}px`, async ({ page, baseURL }) => {
     const requests: string[] = [];
     const errors: string[] = [];
     page.on("request", (request) => {
@@ -105,27 +104,15 @@ for (const { width, height, source, dimensions } of viewports) {
     });
     await page.setViewportSize({ width, height });
     await page.goto("/");
-    const hero = page.locator(".harvest-media img");
-    await expect.poll(() => hero.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(dimensions[0]);
-    expect(await hero.evaluate((image: HTMLImageElement) => [new URL(image.currentSrc).pathname, image.naturalHeight]))
-      .toEqual([`/semence-media/${source}`, dimensions[1]]);
-
     await page.evaluate(() => document.fonts.ready);
-    for (const asset of [source, "manrope.woff", "manrope-bold.woff", "lora.woff", "semence-logo.webp"]) {
+    for (const asset of ["manrope.woff", "manrope-bold.woff", "lora.woff", "semence-logo.webp"]) {
       expect(requests, asset).toContain(`${baseURL}/semence-media/${asset}`);
     }
 
     const heading = page.getByRole("heading", { level: 1 });
-    const action = page.getByRole("link", { name: "Разгледайте семената", exact: true });
-    await expect(heading).toBeVisible();
-    for (const control of [heading, action]) {
-      const bounds = await control.boundingBox();
-      expect(bounds).not.toBeNull();
-      expect(bounds!.x).toBeGreaterThanOrEqual(0);
-      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
-      expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(height);
-    }
-    expect((await action.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+    await expect(heading).toHaveText("Семена за градината");
+    await expect(page.locator(".harvest-hero")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 
     const media = page.locator("main img");
     for (const image of await media.all()) {
@@ -133,33 +120,7 @@ for (const { width, height, source, dimensions } of viewports) {
       await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
     }
     expect(requests.every((url) => new URL(url).origin === baseURL)).toBe(true);
-    expect(requests.filter((url) => /\/hero-harvest.*\.webp$/.test(url))).toEqual([`${baseURL}/semence-media/${source}`]);
     expect(errors).toEqual([]);
-
-    if (process.env.P01_VISUAL === "1") {
-      const output = "test-results/P01-visual";
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await page.screenshot({ path: `${output}/home-${width}-viewport.png` });
-      await page.screenshot({ path: `${output}/home-${width}-full.png`, fullPage: true });
-
-      if (width === 390) {
-        await page.locator("summary").filter({ hasText: "Меню" }).click();
-        await page.screenshot({ path: `${output}/home-390-menu.png` });
-      }
-
-      if (width === 390 || width === 1440) {
-        for (const path of ["shop", "journal", "garden-planner"]) {
-          await page.goto(`/${path}`);
-          await page.evaluate(() => document.fonts.ready);
-          for (const image of await page.locator("main img").all()) {
-            await image.scrollIntoViewIfNeeded();
-            await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-          }
-          await page.evaluate(() => window.scrollTo(0, 0));
-          await page.screenshot({ path: `${output}/${path}-${width}.png`, fullPage: true });
-        }
-      }
-    }
   });
 }
 

@@ -11,6 +11,17 @@ export function cartCookie(request: Request) {
   });
 }
 
+export function favoritesCookie(request: Request) {
+  const url = new URL(request.url);
+  return createCookie("semence_favorites", {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: url.protocol === "https:",
+    maxAge: 60 * 60 * 24 * 180,
+  });
+}
+
 export function checkoutCookie(request: Request) {
   const url = new URL(request.url);
   return createCookie("semence_checkout", {

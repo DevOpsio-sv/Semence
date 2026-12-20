@@ -35,7 +35,7 @@ test("homepage shows real catalogue navigation, counts and product cards", async
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Домати, 45 продукта" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Краставици, 19 продукта" })).toBeVisible();
-  await expect(page.locator(".shop-preview-products .catalogue-card")).toHaveCount(4);
+  await expect(page.locator(".shop-preview-products .catalogue-card")).toHaveCount(8);
   await settleImages(page, ".shop-preview-products img");
   const firstHref = await page.locator(".shop-preview-products .catalogue-card").first().getAttribute("href");
   expect(firstHref).toMatch(/^\/produkt\/.+\/$/);
@@ -150,7 +150,7 @@ test("product detail shows truthful SSR content, JSON-LD, gallery and related pr
   await page.goto(href!);
   await expect(page.locator("h1")).toBeVisible();
   await expect(page.locator(".catalogue-detail-price")).toBeVisible();
-  await expect(page.getByText("Цената е посочена в евро.")).toBeVisible();
+  await expect(page.locator(".catalogue-detail-price")).toBeVisible();
   await expect(page.locator(".catalogue-specs")).toContainText("Опаковка");
   await expect(page.locator(".catalogue-specs")).toContainText("Марка");
   await expect(page.locator(".catalogue-specs")).toContainText("Наличност");

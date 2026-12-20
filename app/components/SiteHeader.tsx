@@ -6,7 +6,7 @@ import { Logo } from "./Logo";
 import { SeedSearch } from "./SeedSearch";
 
 const navigation = [
-  { to: "/shop", label: "Каталог" },
+  { to: "/shop", label: "Магазин" },
   { to: "/calendar", label: "Градински календар" },
   { to: "/journal", label: "Дневник" },
   { to: "/garden-planner", label: "Градински планер" },
@@ -23,7 +23,7 @@ function Navigation() {
     <nav className="main-nav" aria-label="Основна навигация">
       <ul>
         {navigation.map(({ to, label }) => (
-          <li key={to}><Link to={to} aria-current={current === to ? "page" : undefined}>{label}</Link></li>
+          <li key={to}><Link to={to} aria-current={current === to || (to === "/shop" && pathname.startsWith("/shop")) ? "page" : undefined}>{label}</Link></li>
         ))}
       </ul>
     </nav>
@@ -68,10 +68,10 @@ function MobileMenu() {
       event.currentTarget.open = false;
       event.currentTarget.querySelector("summary")?.focus();
     }}>
-      <summary>
+      <summary aria-label="Меню">
         <span className="menu-open-icon"><Icon name="menu" /></span>
         <span className="menu-close-icon"><Icon name="close" /></span>
-        Меню
+        <span className="menu-label">Меню</span>
       </summary>
       <div className="mobile-menu-panel">
         <SeedSearch label="Търсене в мобилното меню" />
@@ -83,16 +83,21 @@ function MobileMenu() {
 }
 
 export function SiteHeader() {
-  const root = useRouteLoaderData("root") as { cartCount?: number; commerce?: boolean } | undefined;
+  const root = useRouteLoaderData("root") as { cartCount?: number; favoriteCount?: number } | undefined;
   const cartCount = root?.cartCount ?? 0;
+  const favoriteCount = root?.favoriteCount ?? 0;
   return (
     <header className="site-header">
       <div className="container-shell header-inner">
         <Logo />
         <div className="desktop-nav"><Navigation /></div>
+        <div className="desktop-search"><SeedSearch label="Търсене в основната навигация" /></div>
         <div className="header-tools">
-          <div className="desktop-search"><SeedSearch label="Търсене в основната навигация" /></div>
-          <Link className="cart-link" to="/cart" aria-label={`Количка, ${cartCount} артикула`}>
+          <Link className="header-icon-link favorite-link" to="/favorites" aria-label={`Любими, ${favoriteCount} продукта`}>
+            <Icon name="heart" />
+            {favoriteCount > 0 ? <span>{favoriteCount}</span> : null}
+          </Link>
+          <Link className="header-icon-link cart-link" to="/cart" aria-label={`Количка, ${cartCount} артикула`}>
             <Icon name="cart" />
             <span>{cartCount}</span>
           </Link>

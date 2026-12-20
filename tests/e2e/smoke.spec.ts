@@ -1,7 +1,7 @@
 ﻿import { test, expect } from "@playwright/test";
 
 const NOINDEX = "noindex, nofollow, noarchive";
-const homeTitle = "Всяка градина започва със семенце.";
+const homeTitle = "Семена за градината";
 
 test("home page SSR contains meaningful Bulgarian content and noindex header", async ({ request }) => {
   const res = await request.get("/");
@@ -10,11 +10,11 @@ test("home page SSR contains meaningful Bulgarian content and noindex header", a
   expect(res.headers()["cache-control"]).toContain("no-store");
 
   const html = await res.text();
-  expect(html).toMatch(/<h1[^>]*>Всяка градина започва със семенце\.<\/h1>/);
-  expect(html).toContain("Открийте семена за зеленчуци, ароматни подправки и красиви цветя.");
+  expect(html).toMatch(/<h1[^>]*>Семена за градината<\/h1>/);
+  expect(html).toContain("Търсене на продукти");
   expect(html).not.toMatch(/DEV магазин|Преглед на проекта|тестова доставка|Sandbox|prototype/i);
   expect(html).toContain('lang="bg-BG"');
-  expect(html).toContain("Семена по култура");
+  expect(html).toContain("Подбрани семена");
   expect(html).toMatch(/href="\/shop\?category=domati"/);
   expect(html).toMatch(/<nav[^>]*aria-label="Основна навигация"/);
 });
@@ -25,6 +25,7 @@ test("required routes respond with SSR content and noindex", async ({ request })
     { path: "/journal", text: "Все още няма публикувани статии" },
     { path: "/garden-planner", text: "Градински планировчик" },
     { path: "/calendar", text: "Градински календар" },
+    { path: "/favorites", text: "Любими" },
   ];
 
   for (const check of checks) {
@@ -69,10 +70,10 @@ test("unknown route returns proper 404 with noindex", async ({ request }) => {
 test("navigation links function across core pages", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: homeTitle })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Градински календар", exact: true }).first()).toHaveAttribute("href", "/calendar");
-  await expect(page.getByRole("link", { name: "Разгледайте семената", exact: true })).toHaveAttribute("href", "/shop");
+  await expect(page.getByRole("link", { name: "Отвори календара", exact: true })).toHaveAttribute("href", /\/calendar\?month=\d+/);
+  await expect(page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Магазин" })).toHaveAttribute("href", "/shop");
 
-  await page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Каталог" }).click();
+  await page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Магазин" }).click();
   await expect(page).toHaveURL(/\/shop$/);
   await expect(page.getByRole("heading", { name: "Каталогът предстои" })).toBeVisible();
 
@@ -91,7 +92,7 @@ test("navigation links function across core pages", async ({ page }) => {
 for (const width of [320, 390, 768, 1024, 1440, 1920]) {
   test(`responsive layout has no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    const paths = ["/", "/shop", "/journal", "/garden-planner"];
+    const paths = ["/", "/shop", "/journal", "/garden-planner", "/favorites"];
     for (const path of paths) {
       await page.goto(path);
       await page.evaluate(() => document.fonts.ready);
@@ -106,7 +107,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
 
 test("keyboard focus is visible on navigation links", async ({ page }) => {
   await page.goto("/");
-  const firstNavLink = page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Каталог" });
+  const firstNavLink = page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Магазин" });
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Прескочи към съдържанието" })).toBeFocused();
   await page.keyboard.press("Tab");

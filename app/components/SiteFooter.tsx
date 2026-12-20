@@ -12,7 +12,8 @@ export function SiteFooter() {
         <nav className="footer-col" aria-label="Магазин">
           <h2>Магазин</h2>
           <ul>
-            <li><Link to="/shop">Каталог</Link></li>
+            <li><Link to="/shop">Всички семена</Link></li>
+            <li><Link to="/favorites">Любими</Link></li>
             <li><Link to="/cart">Количка</Link></li>
             <li><Link to="/info/delivery-payment">Доставка и плащане</Link></li>
             <li><Link to="/info/returns">Връщане и рекламации</Link></li>

@@ -32,6 +32,13 @@ export function commerceEnabled(env: Env | undefined, url: URL, options: {
   return cataloguePreviewEnabled(env, url, options) || Boolean(env && env.SEMENCE_RUNTIME === "production");
 }
 
+export function catalogueStorefrontEnabled(env: Env | undefined, url: URL, options: {
+  viteDev?: boolean;
+  viteMode?: string;
+} = {}) {
+  return commerceEnabled(env, url, options);
+}
+
 export function testAdaptersEnabled(env: Env | undefined, url: URL) {
   if (!env || env.SEMENCE_RUNTIME === "production") return false;
   if (env.COMMERCE_TEST_ADAPTERS !== "true") return false;

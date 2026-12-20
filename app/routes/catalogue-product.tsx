@@ -1,4 +1,4 @@
-import { Form, Link } from "react-router";
+import { Form, Link, useRouteLoaderData } from "react-router";
 import type { Route } from "./+types/catalogue-product";
 import { packText, priceText, ProductCards, productLink } from "../components/CataloguePreview";
 import { ProductGallery } from "../components/ProductGallery";
@@ -54,10 +54,10 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const db = context.get(cataloguePreview);
-  const data = db && await getProductPreview(db, new URL(request.url).pathname);
-  if (!data) throw new Response(null, { status: 404 });
   const env = context.get(cloudflareEnv);
   const options = env ? purchaseOptions(env, request) : { allowDraft: true, devUnknownStockPurchasable: false };
+  const data = db && await getProductPreview(db, new URL(request.url).pathname, options);
+  if (!data) throw new Response(null, { status: 404 });
   const variants = env?.DB ? await variantsForProduct(env.DB, data.product.id) : [];
   const requested = new URL(request.url).searchParams.get("sku");
   const selected = variants.find((variant) => variant.sku === requested?.toUpperCase()) ?? variants[0] ?? null;
@@ -86,6 +86,8 @@ export default function CatalogueProduct({ loaderData }: Route.ComponentProps) {
   const availableImages = gallery.filter((image) => image.sizes.length > 0);
   const hasPackaging = availableImages.some((image) => image.kind === "packaging");
   const price = selected?.price_minor ?? product.price_minor;
+  const favoriteIds = (useRouteLoaderData("root") as { favoriteIds?: string[] } | undefined)?.favoriteIds ?? [];
+  const saved = favoriteIds.includes(product.id);
   return (
     <main className="container-shell catalogue-detail">
       <nav className="catalogue-breadcrumbs" aria-label="Път до продукта">
@@ -104,19 +106,26 @@ export default function CatalogueProduct({ loaderData }: Route.ComponentProps) {
           <p className="eyebrow">{product.brand_names ?? "Каталог"}</p>
           <h1 id="product-title">{product.name}</h1>
           <p className="catalogue-detail-price">{priceText(price)}</p>
-          <p>Цената е посочена в евро.</p>
+          <Form method="post" action="/favorites" className="product-favorite">
+            <input type="hidden" name="intent" value="toggle" />
+            <input type="hidden" name="product_id" value={product.id} />
+            <button className="btn-secondary" type="submit">{saved ? "Премахни от любими" : "Добави в любими"}</button>
+          </Form>
           <dl className="catalogue-specs">
             <div><dt>Опаковка</dt><dd>{pack ?? "Не е посочена"}</dd></div>
             <div><dt>Марка</dt><dd>{product.brand_names ?? "Не е посочена"}</dd></div>
             {selected && <div><dt>Код</dt><dd>{selected.sku}</dd></div>}
-            {product.crop && <div><dt>Култура или група</dt><dd>{product.crop}</dd></div>}
-            {categories.length > 0 && <div><dt>Категории</dt><dd>
-              <ul className="catalogue-category-links">
-                {categories.map((category) => (
-                  <li key={category.path}><Link to={productLink(category.path)}>{category.name}</Link></li>
-                ))}
-              </ul>
-            </dd></div>}
+            {categories.length > 0 ? (
+              <div><dt>Категории</dt><dd>
+                <ul className="catalogue-category-links">
+                  {categories.map((category) => (
+                    <li key={category.path}><Link to={productLink(category.path)}>{category.name}</Link></li>
+                  ))}
+                </ul>
+              </dd></div>
+            ) : product.crop ? (
+              <div><dt>Култура</dt><dd>{product.crop}</dd></div>
+            ) : null}
             <div><dt>Наличност</dt><dd>{decision.label}</dd></div>
           </dl>
           <div className="purchase-panel">

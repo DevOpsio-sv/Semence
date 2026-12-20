@@ -103,21 +103,19 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
     <main>
       <div className="page-intro cal-intro">
         <div className="container-shell">
-          <Link className="back-link" to="/">Начало</Link>
           <h1>Градински календар</h1>
-          <p>Избери месец и виж какво да сееш, засаждаш или прибираш.</p>
+          <p>Какво да сееш, засаждаш или прибираш този месец.</p>
         </div>
       </div>
 
       <section className="container-shell section-block cal-tool" aria-labelledby="cal-month-title">
         <div className="cal-toolbar">
           <div className="cal-month-nav" aria-label="Избор на месец">
-            <Link className="btn-secondary cal-nav-btn" to={monthHref(prev, validCrop, validAction, view)} preventScrollReset>← Предишен</Link>
+            <Link className="btn-secondary cal-nav-btn" to={monthHref(prev, validCrop, validAction, view)} preventScrollReset aria-label="Предишен месец">←</Link>
             <div className="cal-month-current">
-              <p className="eyebrow">Избран месец</p>
               <h2 id="cal-month-title">{MONTHS_FULL[month - 1]}</h2>
             </div>
-            <Link className="btn-secondary cal-nav-btn" to={monthHref(next, validCrop, validAction, view)} preventScrollReset>Следващ →</Link>
+            <Link className="btn-secondary cal-nav-btn" to={monthHref(next, validCrop, validAction, view)} preventScrollReset aria-label="Следващ месец">→</Link>
           </div>
           <div className="cal-toolbar-actions">
             <Link className="text-action" to={monthHref(current, validCrop, validAction, view)} preventScrollReset>Този месец</Link>
@@ -132,14 +130,14 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
           {view === "year" ? <input type="hidden" name="view" value="year" /> : null}
           <label className="cal-filter">
             <span>Култура</span>
-            <select name="crop" defaultValue={validCrop}>
+            <select name="crop" defaultValue={validCrop} onChange={(event) => event.currentTarget.form?.requestSubmit()}>
               <option value="">Всички култури</option>
               {cropOptions.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
             </select>
           </label>
           <label className="cal-filter">
             <span>Дейност</span>
-            <select name="action" defaultValue={validAction}>
+            <select name="action" defaultValue={validAction} onChange={(event) => event.currentTarget.form?.requestSubmit()}>
               <option value="">Всички дейности</option>
               {ACTION_ORDER.map((a) => <option key={a} value={a}>{actionLabel(a)}</option>)}
             </select>
@@ -163,10 +161,11 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
                       {group.items.map((item) => (
                         <li key={item.crop_slug} className="cal-crop-item">
                           <div className="cal-crop-item-main">
-                            <span className="cal-crop-name">{item.crop_name}</span>
                             {item.category_slug ? (
-                              <Link className="text-action cal-crop-link" to={`/shop?category=${encodeURIComponent(item.category_slug)}`}>Виж семена</Link>
-                            ) : null}
+                              <Link className="cal-crop-name" to={`/shop?category=${encodeURIComponent(item.category_slug)}`}>{item.crop_name}</Link>
+                            ) : (
+                              <span className="cal-crop-name">{item.crop_name}</span>
+                            )}
                           </div>
                           {item.notes.length > 0 ? (
                             <details className="cal-note-details">
@@ -194,7 +193,7 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
           </div>
         ) : (
           <div className="cal-year-view">
-            <p className="muted cal-year-note">Годишен преглед. За подробности по култура използвай месечния изглед.</p>
+            <p className="muted cal-year-note">Годишен преглед.</p>
             <div className="cal-table-wrap" tabIndex={0} aria-label="Годишна таблица с календар по култури и месеци">
               <table className="cal-table">
                 <thead>
@@ -233,7 +232,7 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
           </div>
         )}
 
-        <p className="cal-caveat-short">Сроковете са ориентировъчни за България. Тополюбивите култури се изнасят навън след риск от късни мразове.</p>
+        <p className="cal-caveat-short">Сроковете са ориентировъчни за България.</p>
       </section>
     </main>
   );

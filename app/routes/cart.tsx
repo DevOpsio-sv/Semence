@@ -2,7 +2,7 @@ import { Form, Link, data, redirect } from "react-router";
 import type { Route } from "./+types/cart";
 import { htmlSecurityHeaders } from "../lib/security";
 import { cloudflareEnv } from "../modules/admin/context.server";
-import { addToCart, ensureCart, loadCart, updateCartItem } from "../modules/commerce/cart.server";
+import { addToCart, dropUnavailableCartItems, ensureCart, loadCart, updateCartItem } from "../modules/commerce/cart.server";
 import { formatEur } from "../modules/commerce/money";
 import { purchaseOptions } from "../modules/commerce/purchase-context.server";
 
@@ -14,6 +14,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   if (!env?.DB) throw new Response("Количката не е налична.", { status: 503 });
   const options = purchaseOptions(env, request);
   const cart = await ensureCart(env.DB, request);
+  await dropUnavailableCartItems(env.DB, cart.id, options);
   const view = await loadCart(env.DB, cart.id, options);
   const headers = cart.setCookie ? { "Set-Cookie": cart.setCookie } : undefined;
   return data({ cart: view }, { headers });
@@ -57,7 +58,6 @@ export default function CartPage({ loaderData, actionData }: Route.ComponentProp
       {!cart.lines.length ? (
         <div className="storefront-empty">
           <p>Количката е празна.</p>
-          <p>Разгледайте каталога и добавете семена, когато наличността е потвърдена.</p>
           <p><Link className="btn-primary" to="/shop">Към каталога</Link></p>
         </div>
       ) : (

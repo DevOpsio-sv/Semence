@@ -85,6 +85,17 @@ export async function addToCart(db: D1Database, cartId: string, sku: string, qua
   await db.prepare("UPDATE carts SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?").bind(cartId).run();
 }
 
+export async function dropUnavailableCartItems(db: D1Database, cartId: string, options: PurchaseOptions) {
+  const { results } = await db.prepare("SELECT sku FROM cart_items WHERE cart_id = ?")
+    .bind(cartId).all<{ sku: string }>();
+  for (const item of results ?? []) {
+    const variant = await getSellableVariant(db, item.sku, { allowDraft: options.allowDraft });
+    if (!evaluatePurchase(variant, options).purchasable) {
+      await db.prepare("DELETE FROM cart_items WHERE cart_id = ? AND sku = ?").bind(cartId, item.sku).run();
+    }
+  }
+}
+
 export async function updateCartItem(db: D1Database, cartId: string, sku: string, quantity: number, options: PurchaseOptions) {
   if (!Number.isInteger(quantity) || quantity < 0 || quantity > 99) throw new Error("Невалидно количество.");
   if (quantity === 0) {

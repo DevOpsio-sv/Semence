@@ -16,9 +16,10 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const archive = db && await findArchive(db, url.pathname);
   if (!db || !archive || archive.product_id) throw new Response(null, { status: 404 });
-  const catalogue = await browseCatalogue(db, url.searchParams, archive);
   const env = context.get(cloudflareEnv);
-  if (env?.DB) catalogue.products = await attachCardAvailability(env.DB, catalogue.products, purchaseOptions(env, request));
+  const options = env ? purchaseOptions(env, request) : { allowDraft: true, devUnknownStockPurchasable: false };
+  const catalogue = await browseCatalogue(db, url.searchParams, archive, options);
+  if (env?.DB) catalogue.products = await attachCardAvailability(env.DB, catalogue.products, options);
   return { catalogue, path: archive.path };
 }
 

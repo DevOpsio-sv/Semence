@@ -1,22 +1,29 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { cropCategories, shopUrl } from "../lib/storefront";
+import { cropCategories, shopUrl, vegetables } from "../lib/storefront";
 
-export function SectionHeading({ id, title, lead }: { id: string; title: string; lead: string }) {
+export function SectionHeading({ id, title, lead, action }: { id: string; title: string; lead?: string; action?: ReactNode }) {
   return (
     <div className="section-heading">
-      <h2 id={id}>{title}</h2>
-      <p>{lead}</p>
+      <div>
+        <h2 id={id}>{title}</h2>
+        {lead ? <p>{lead}</p> : null}
+      </div>
+      {action}
     </div>
   );
 }
 
-export function CategoryGrid({ category, query, counts = {} }: {
-  category?: string; query?: string; counts?: Record<string, number>;
+export function CategoryGrid({ category, query, counts = {}, compact = false }: {
+  category?: string; query?: string; counts?: Record<string, number>; compact?: boolean;
 }) {
+  const items = [
+    { slug: vegetables.slug, label: vegetables.label, image: "harvest-basket.webp" },
+    ...cropCategories,
+  ];
   return (
-    <ul className="crop-grid">
-      {cropCategories.map(({ slug, label, image }) => (
+    <ul className={compact ? "category-scroller" : "crop-grid"}>
+      {items.map(({ slug, label, image }) => (
         <li key={slug}>
           <Link className="crop-link" to={shopUrl(slug, query)}
             aria-label={`${label}${counts[slug] !== undefined ? `, ${counts[slug]} продукта` : ""}`}

@@ -36,10 +36,11 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const { searchParams } = new URL(request.url);
   const db = context.get(cataloguePreview);
   if (db) {
-    const catalogue = await browseCatalogue(db, searchParams);
     const env = context.get(cloudflareEnv);
+    const options = env ? purchaseOptions(env, request) : { allowDraft: true, devUnknownStockPurchasable: false };
+    const catalogue = await browseCatalogue(db, searchParams, undefined, options);
     if (env?.DB) {
-      catalogue.products = await attachCardAvailability(env.DB, catalogue.products, purchaseOptions(env, request));
+      catalogue.products = await attachCardAvailability(env.DB, catalogue.products, options);
     }
     return { catalogue };
   }
@@ -62,9 +63,8 @@ export default function Shop({ loaderData }: Route.ComponentProps) {
     <main>
       <div className="page-intro">
         <div className="container-shell">
-          <Link className="back-link" to="/">Начало</Link>
           <h1>Всички семена</h1>
-          <p>Зеленчуци, подправки и цветя — намери началото на своята градина.</p>
+          <p>Зеленчуци, подправки и цветя.</p>
         </div>
       </div>
       <div className="container-shell section-block shop-content">

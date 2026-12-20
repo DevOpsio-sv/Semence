@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Form, Link, useNavigation } from "react-router";
+import { Form, Link, useNavigation, useRouteLoaderData } from "react-router";
 import type { browseCatalogue, CatalogueCard } from "../modules/catalogue/browse.server";
 import { displayName } from "../modules/catalogue/media";
 import { mediaPath } from "../modules/catalogue/public-data";
@@ -65,15 +65,18 @@ export function ProductPhoto({ image, eager = false, sizes, showLabel = true }: 
 }
 
 export function ProductCards({ products }: { products: CatalogueCard[] }) {
+  const root = useRouteLoaderData("root") as { favoriteIds?: string[] } | undefined;
+  const favorites = new Set(root?.favoriteIds ?? []);
   return (
     <ul className="catalogue-grid">
       {products.map((product, index) => {
         const pack = packText(product.pack_unit, product.pack_milli);
+        const saved = favorites.has(product.id);
         return (
           <li key={product.id}>
             <Link className="catalogue-card" to={productLink(product.path)}>
-              <ProductPhoto image={product.image} eager={index === 0}
-                sizes="(max-width: 767px) 48vw, (max-width: 1023px) 31vw, (max-width: 1439px) 25vw, 260px" />
+              <ProductPhoto image={product.image} eager={index < 2}
+                sizes="(max-width: 767px) 46vw, (max-width: 1023px) 31vw, (max-width: 1439px) 22vw, 240px" />
               <div className="catalogue-card-copy">
                 {product.brand_names && <p className="catalogue-brand">{product.brand_names}</p>}
                 <h3 title={product.name}>{displayName(product.name, product.pack_unit, product.pack_milli)}</h3>
@@ -81,19 +84,33 @@ export function ProductCards({ products }: { products: CatalogueCard[] }) {
                   <strong>{priceText(product.price_minor)}</strong>
                   {pack && <span>{pack}</span>}
                 </p>
-                {product.availability_label && (
-                  <p className={`catalogue-card-stock${product.purchasable ? "" : " is-blocked"}`}>{product.availability_label}</p>
+                {product.availability_label ? (
+                  <p className="catalogue-card-stock">{product.availability_label}</p>
+                ) : (
+                  <p className="catalogue-card-stock">Наличността се уточнява</p>
                 )}
               </div>
             </Link>
-            {product.purchasable && product.sku ? (
-              <Form method="post" action="/cart" className="catalogue-card-buy">
-                <input type="hidden" name="intent" value="add" />
-                <input type="hidden" name="sku" value={product.sku} />
-                <input type="hidden" name="quantity" value="1" />
-                <button className="btn-primary" type="submit">Добави в количката</button>
+            <div className="catalogue-card-actions">
+              <Form method="post" action="/favorites">
+                <input type="hidden" name="intent" value="toggle" />
+                <input type="hidden" name="product_id" value={product.id} />
+                <button className="favorite-toggle" type="submit" aria-pressed={saved}
+                  aria-label={saved ? `Премахни ${displayName(product.name, product.pack_unit, product.pack_milli)} от любими` : `Добави ${displayName(product.name, product.pack_unit, product.pack_milli)} в любими`}>
+                  <Icon name="heart" />
+                </button>
               </Form>
-            ) : null}
+              {product.purchasable && product.sku ? (
+                <Form method="post" action="/cart" className="catalogue-card-buy">
+                  <input type="hidden" name="intent" value="add" />
+                  <input type="hidden" name="sku" value={product.sku} />
+                  <input type="hidden" name="quantity" value="1" />
+                  <button className="btn-primary" type="submit">Добави в количката</button>
+                </Form>
+              ) : (
+                <Link className="btn-secondary catalogue-card-view" to={productLink(product.path)}>Виж продукта</Link>
+              )}
+            </div>
           </li>
         );
       })}
@@ -177,15 +194,7 @@ export function CataloguePreview({ data }: { data: BrowseData }) {
     <main>
       <div className="page-intro catalogue-intro">
         <div className="container-shell">
-          <nav className="catalogue-breadcrumbs" aria-label="Път до страницата">
-            <ol>
-              <li><Link to="/">Начало</Link></li>
-              <li>{heading === "Всички семена" ? <span aria-current="page">Каталог</span> : <Link to="/shop">Каталог</Link>}</li>
-              {heading !== "Всички семена" && <li><span aria-current="page">{heading}</span></li>}
-            </ol>
-          </nav>
           <h1>{heading}</h1>
-          <p>Семена за зеленчуци, подправки и цветя. Поръчка е възможна, когато наличността е потвърдена.</p>
         </div>
       </div>
       <div className="container-shell catalogue-content">

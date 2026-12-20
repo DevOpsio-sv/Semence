@@ -1,6 +1,6 @@
 ﻿import { Link } from "react-router";
 import type { Route } from "./+types/journal";
-import { SectionHeading, StorefrontEmptyState } from "../components/StorefrontSections";
+import { StorefrontEmptyState } from "../components/StorefrontSections";
 import { htmlSecurityHeaders } from "../lib/security";
 import { cloudflareEnv } from "../modules/admin/context.server";
 import { listPublishedPosts } from "../modules/content/content.server";
@@ -25,13 +25,10 @@ export default function Journal({ loaderData }: Route.ComponentProps) {
     <main>
       <div className="page-intro">
         <div className="container-shell">
-          <Link className="back-link" to="/">Начало</Link>
           <h1>Градински дневник</h1>
-          <p>Практични бележки за сеитба, разсад, грижи и сезонна работа в градината.</p>
         </div>
       </div>
-      <section className="container-shell section-block" aria-labelledby="journal-posts-title">
-        <SectionHeading id="journal-posts-title" title="Публикувани статии" lead={posts.length ? "Най-новите публикации от дневника." : "Дневникът ще се попълва с проверени градински текстове."} />
+      <section className="container-shell section-block" aria-label="Статии">
         {posts.length ? (
           <ul className="journal-grid">
             {posts.map((post) => (
@@ -46,7 +43,6 @@ export default function Journal({ loaderData }: Route.ComponentProps) {
           </ul>
         ) : (
           <StorefrontEmptyState title="Все още няма публикувани статии">
-            <p>Междувременно можете да разгледате календара и каталога.</p>
             <p><Link className="text-action" to="/calendar">Към градинския календар</Link></p>
           </StorefrontEmptyState>
         )}

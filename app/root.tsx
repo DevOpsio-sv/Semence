@@ -11,11 +11,13 @@
 import type { Route } from "./+types/root";
 import { SiteHeader } from "./components/SiteHeader";
 import { SiteFooter } from "./components/SiteFooter";
+import { BottomNav } from "./components/BottomNav";
 import { htmlSecurityHeaders } from "./lib/security";
 import { cloudflareEnv } from "./modules/admin/context.server";
-import { cataloguePreviewEnabled } from "./modules/runtime/environment.server";
+import { commerceEnabled } from "./modules/runtime/environment.server";
 import { loadCart, readCartId } from "./modules/commerce/cart.server";
 import { purchaseOptions } from "./modules/commerce/purchase-context.server";
+import { readFavoriteIds } from "./modules/commerce/favorites.server";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
@@ -29,7 +31,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <html lang="bg-BG">
       <head>
         <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="referrer" content="same-origin" />
         <Meta />
         <Links />
@@ -45,6 +47,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           {children}
         </div>
         {admin ? null : <SiteFooter />}
+        {admin ? null : <BottomNav />}
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -55,7 +58,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export async function loader({ request, context }: Route.LoaderArgs) {
   const env = context.get(cloudflareEnv);
   const url = new URL(request.url);
-  const commerce = Boolean(env && cataloguePreviewEnabled(env, url, { viteDev: import.meta.env.DEV, viteMode: import.meta.env.MODE }));
+  const commerce = Boolean(env && commerceEnabled(env, url, { viteDev: import.meta.env.DEV, viteMode: import.meta.env.MODE }));
   let cartCount = 0;
   if (env?.DB) {
     try {
@@ -65,7 +68,8 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       cartCount = 0;
     }
   }
-  return { cartCount, commerce };
+  const favoriteIds = await readFavoriteIds(request);
+  return { cartCount, commerce, favoriteIds, favoriteCount: favoriteIds.length };
 }
 
 export default function App() {

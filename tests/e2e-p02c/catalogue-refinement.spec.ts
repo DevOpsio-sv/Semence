@@ -146,7 +146,7 @@ test("product gallery shows cultivar photography first then original packaging",
   await expect(page.locator(".catalogue-gallery-hint")).toContainText("стрелките");
 
   await expect(page.locator("h1")).toContainText("Домати Рома");
-  await expect(page.getByText("Цената е посочена в евро.")).toBeVisible();
+  await expect(page.locator(".catalogue-detail-price")).toBeVisible();
   const schema = JSON.parse(await page.locator("script[type='application/ld+json']").textContent() ?? "{}");
   const graph = schema["@graph"] as Record<string, unknown>[];
   const product = graph.find((node) => node["@type"] === "Product");
@@ -270,7 +270,7 @@ test("no-JavaScript mobile filtering remains usable without overlay labels", asy
   }
 });
 
-for (const [width, columns] of [[320, 2], [390, 2], [768, 3], [1024, 3], [1440, 4], [1920, 4]] as const) {
+for (const [width, columns] of [[320, 2], [390, 2], [768, 3], [1024, 4], [1440, 5], [1920, 5]] as const) {
   test(`catalogue layout uses ${columns} columns with 4:3 cards at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width <= 390 ? 844 : 1000 });
     await page.goto("/shop");

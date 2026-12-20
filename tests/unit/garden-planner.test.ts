@@ -19,6 +19,7 @@ const verified: VerifiedCrop = {
   productId: "p1",
   name: "Домат",
   slugPath: "/produkt/domat",
+  crop: "Домати",
   priceMinor: 200,
   packUnit: "seed",
   packMilli: 10000,
@@ -49,27 +50,49 @@ describe("garden planner", () => {
     expect(r.plantingAreaM2).toBe(4.8);
   });
 
-  it("missing spacing/pack/gram pack/price/unknown stock are reported", () => {
-    const crops: VerifiedCrop[] = [
-      { ...verified, plantSpacingMm: null, rowSpacingMm: null, seedsPerPack: null, sourceUrl: null, verifiedOn: null },
-    ];
-    const r = calculatePlanner({ ...base }, crops);
-    expect(r.insufficientVerifiedData).toBe(true);
-    expect(r.lines).toHaveLength(0);
-
-    const gramPack: VerifiedCrop = { ...verified, productId: "g1", seedsPerPack: null, packUnit: "g", packMilli: 2000, priceMinor: null };
-    const r2 = calculatePlanner({ ...base }, [gramPack]);
-    expect(r2.lines[0].packs).toBeNull();
-    expect(r2.lines[0].unknowns.join(" ")).toMatch(/грамаж/);
-    expect(r2.lines[0].unknowns.join(" ")).toMatch(/цена/i);
-    expect(r2.lines[0].unknowns.join(" ")).toMatch(/Наличността/);
+  it("suggests catalogue crops with plant counts even without verified spacing", () => {
+    const tomato: VerifiedCrop = {
+      ...verified, plantSpacingMm: null, rowSpacingMm: null, seedsPerPack: null,
+      sourceUrl: null, verifiedOn: null, packUnit: "seed", packMilli: 25000, priceMinor: 160,
+    };
+    const pepper: VerifiedCrop = {
+      ...tomato, productId: "p2", name: "Пипер", crop: "Пипер/Чушки", packMilli: 20000, priceMinor: 120,
+    };
+    const r = calculatePlanner({ ...base }, [tomato, pepper]);
+    expect(r.ok).toBe(true);
+    expect(r.lines.length).toBeGreaterThan(0);
+    expect(r.lines.every((line) => (line.plants ?? 0) > 0)).toBe(true);
+    expect(r.lines.some((line) => line.packs != null)).toBe(true);
   });
 
-  it("unverified candidates are ignored (no verified profiles => no lines)", () => {
+  it("gram packs keep plant counts and do not invent seed totals", () => {
+    const gramPack: VerifiedCrop = { ...verified, productId: "g1", seedsPerPack: null, packUnit: "g", packMilli: 2000, priceMinor: null };
+    const r = calculatePlanner({ ...base }, [gramPack]);
+    expect(r.lines[0].plants).toBe(20);
+    expect(r.lines[0].packs).toBeNull();
+    expect(r.lines[0].unknowns.join(" ")).toMatch(/грамаж|грам/);
+    expect(r.lines[0].unknowns.join(" ")).toMatch(/цена/i);
+    expect(r.lines[0].unknowns.join(" ")).toMatch(/Наличността/);
+  });
+
+  it("empty catalogue yields no suggestions", () => {
     const r = calculatePlanner({ ...base }, []);
-    expect(r.insufficientVerifiedData).toBe(true);
     expect(r.lines).toEqual([]);
-    expect(r.notes.join(" ")).toMatch(/не дава препоръки за брой растения или пакети/);
+    expect(r.notes.join(" ")).toMatch(/няма семена за предложение/);
+  });
+
+  it("goal herbs suggests herb crops", () => {
+    const herb: VerifiedCrop = {
+      ...verified, productId: "h1", name: "Магданоз", crop: "Семена за подправки",
+      plantSpacingMm: null, rowSpacingMm: null, sourceUrl: null, verifiedOn: null,
+    };
+    const tomato: VerifiedCrop = { ...verified, plantSpacingMm: null, rowSpacingMm: null, sourceUrl: null, verifiedOn: null };
+    const herb2: VerifiedCrop = { ...herb, productId: "h2", name: "Копър" };
+    const herb3: VerifiedCrop = { ...herb, productId: "h3", name: "Босилек" };
+    const r = calculatePlanner({ ...base, goal: "подправки" }, [herb, herb2, herb3, tomato]);
+    expect(r.lines).toHaveLength(3);
+    expect(r.lines.every((line) => line.productId.startsWith("h"))).toBe(true);
+    expect(r.lines.some((line) => line.productId === "p1")).toBe(false);
   });
 
   it("insufficient budget is shown and not hidden", () => {
@@ -94,6 +117,10 @@ describe("garden planner", () => {
     expect(calculatePlanner({ ...base, areaM2: "-1" }, []).errors.areaM2).toBeTruthy();
     expect(calculatePlanner({ ...base, areaM2: "0" }, []).errors.areaM2).toBeTruthy();
     expect(calculatePlanner({ ...base, mode: "dimensions", lengthM: "-2", widthM: "3" }, []).errors.lengthM).toBeTruthy();
-    expect(calculatePlanner({ ...base, environment: "" }, []).errors.environment).toBeTruthy();
+    expect(calculatePlanner({ ...base, environment: "" }, []).ok).toBe(true);
+    expect(calculatePlanner({ ...base, environment: "луна" }, []).errors.environment).toBeTruthy();
+    expect(calculatePlanner({
+      ...base, environment: "", season: "", light: "", goal: "", experience: "",
+    }, []).ok).toBe(true);
   });
 });
