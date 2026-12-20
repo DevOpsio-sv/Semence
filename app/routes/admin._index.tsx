@@ -48,7 +48,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     <div class="card"><h2>Бързи действия</h2>
       <p><a class="btn" href="/admin/products">Управление на продукти</a></p>
       <p><a class="btn secondary" href="/admin/inventory">Наличности</a></p>
-      <p><a class="btn secondary" href="/admin/orders">Поръчки</a></p>
+      <p><a class="btn secondary" href="/admin/orders">Поръчки и доставки</a></p>
       <p><a class="btn secondary" href="/admin/settings">Настройки</a></p>
     </div>
     <div class="card"><h2>Внимание</h2>

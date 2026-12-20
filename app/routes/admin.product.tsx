@@ -61,6 +61,14 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
             <p><strong>SKU:</strong> ${esc(v.sku)} | <strong>Цена:</strong> ${v.price_minor!=null?(Number(v.price_minor)/100).toFixed(2)+" EUR":"—"} | <strong>Опаковка:</strong> ${esc(v.pack_milli!=null?(Number(v.pack_milli)/1000):"")} ${esc(v.pack_unit||"")}</p>
             <p><strong>Наличност:</strong> ${b ? `${b.available_units} налични (физически ${b.physical_units}, резервирани ${b.reserved_units}, версия ${b.version})` : '<span class="warn">Неизвестна — няма запис в складовия дневник</span>'}</p>
             <p><strong>Режим:</strong> ${esc(v.inventory_mode || "tracked")}</p>
+            <p><strong>Тегло за доставка:</strong> ${v.shipping_weight_g ? `${esc(v.shipping_weight_g)} г` : '<span class="warn">Не е зададено</span>'}</p>
+            <form method="post" style="margin-top:8px">
+              <input type="hidden" name="_csrf" value="${esc(session.csrf_token)}"/>
+              <input type="hidden" name="intent" value="shipping-weight"/>
+              <input type="hidden" name="sku" value="${esc(sku)}"/>
+              <label>Тегло за доставка (грамове)<input name="shipping_weight_g" type="number" min="1" step="1" value="${esc(v.shipping_weight_g || "")}" required/></label>
+              <button class="btn secondary" type="submit">Запази теглото</button>
+            </form>
             <form method="post" style="margin-top:8px">
               <input type="hidden" name="_csrf" value="${esc(session.csrf_token)}"/>
               <input type="hidden" name="intent" value="inventory-mode"/>
@@ -132,6 +140,14 @@ export async function action({ request, context, params }: Route.ActionArgs) {
         .bind(name, slug, crop, status, description, seoTitle, seoDescription, id).run();
       const after = await db.prepare("SELECT * FROM catalogue_products WHERE id=?").bind(id).first<Record<string, unknown>>();
       await audit(db, { actor: user, action: "product.update", entityType: "product", entityId: id, summary: `Обновен продукт ${name}`, before, after });
+      return redirect(`/admin/products/${encodeURIComponent(id)}?saved=1`);
+    }
+    if (intent === "shipping-weight") {
+      const sku = String(form.get("sku")||"").trim().toUpperCase();
+      const grams = Number(form.get("shipping_weight_g"));
+      if (!Number.isInteger(grams) || grams < 1) throw new Error("Невалидно тегло за доставка.");
+      await db.prepare("UPDATE catalogue_variants SET shipping_weight_g = ? WHERE sku = ?").bind(grams, sku).run();
+      await audit(db, { actor: user, action: "variant.weight", entityType: "sku", entityId: sku, summary: `Тегло за доставка ${grams} г за ${sku}` });
       return redirect(`/admin/products/${encodeURIComponent(id)}?saved=1`);
     }
     if (intent === "inventory-mode") {

@@ -25,7 +25,7 @@ export function SiteFooter() {
             <li><Link to="/info/merchant">Данни за търговеца</Link></li>
           </ul>
         </nav>
-        <p className="footer-meta">Семенце · България. Правните текстове очакват одобрение от търговеца.</p>
+        <p className="footer-meta">Семенце · България</p>
       </div>
     </footer>
   );

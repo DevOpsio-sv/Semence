@@ -25,6 +25,7 @@ export default [
   route("admin/inventory", "routes/admin.inventory.tsx"),
   route("admin/orders", "routes/admin.orders.tsx"),
   route("admin/orders/:id", "routes/admin.order.tsx"),
+  route("admin/orders/:id/label", "routes/admin.order-label.tsx"),
   route("admin/settings", "routes/admin.settings.tsx"),
   route("admin/content", "routes/admin.content.tsx"),
   route("admin/content/posts/new", "routes/admin.content.post-new.tsx"),

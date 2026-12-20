@@ -693,6 +693,8 @@ button, summary { cursor: pointer; }
 .cart-line { display: grid; gap: .75rem; padding: 1rem; background: #fff; border: 1px solid var(--color-line); border-radius: 14px; }
 .checkout-layout { display: grid; gap: 1.5rem; }
 .checkout-form, .checkout-summary { background: #fff; border: 1px solid var(--color-line); border-radius: 16px; padding: 1rem; }
+.speedy-locator { display: grid; gap: .75rem; margin: .75rem 0; }
+.speedy-locator-frame { width: 100%; min-height: 640px; border: 1px solid var(--color-line); border-radius: 12px; background: #fff; }
 .checkout-form label, .add-to-cart label, .purchase-panel label { display: grid; gap: .3rem; margin: .6rem 0; }
 .checkout-form input, .checkout-form select, .add-to-cart input, .purchase-panel select, .purchase-panel input { padding: .7rem; border: 1px solid #cfc7b6; border-radius: 10px; font: inherit; }
 .purchase-panel { display: grid; gap: .75rem; margin: 1rem 0; padding: 1rem; background: #fff; border: 1px solid var(--color-line); border-radius: 16px; }

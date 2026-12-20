@@ -12,6 +12,7 @@ test("home page SSR contains meaningful Bulgarian content and noindex header", a
   const html = await res.text();
   expect(html).toMatch(/<h1[^>]*>Семена за добра <em>реколта\.<\/em><\/h1>/);
   expect(html).toContain("Подбрани семена за зеленчуци, подправки и цветя");
+  expect(html).not.toMatch(/DEV магазин|Преглед на проекта|тестова доставка|Sandbox|prototype/i);
   expect(html).toContain('lang="bg-BG"');
   expect(html).toContain("Избери по култура");
   expect(html).toMatch(/href="\/shop\?category=domati"/);

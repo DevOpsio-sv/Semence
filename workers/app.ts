@@ -7,6 +7,7 @@ import { cataloguePreviewEnabled } from "../app/modules/runtime/environment.serv
 import { handleMyposNotify } from "../app/modules/payments/notify.server";
 import { expireReservations } from "../app/modules/commerce/orders.server";
 import { retryFailedNotifications } from "../app/modules/notifications/adapter.server";
+import { syncActiveShipments } from "../app/modules/delivery/shipments.server";
 
 const requestHandler = createRequestHandler(
   () => import("virtual:react-router/server-build"),
@@ -32,5 +33,6 @@ export default {
   async scheduled(_event, env) {
     await expireReservations(env.DB);
     await retryFailedNotifications(env.DB, env);
+    await syncActiveShipments(env.DB, env);
   },
 } satisfies ExportedHandler<Env>;

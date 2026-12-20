@@ -1,8 +1,9 @@
 ADMIN_LOCAL_AUTH_ENABLED=true
 ADMIN_SESSION_SECRET=replace-with-at-least-32-characters
 # Create local administrators with: npm run admin:bootstrap -- --target local --email <email>
-COMMERCE_TEST_ADAPTERS=true
-DEV_UNTRACKED_UNKNOWN_STOCK=true
+# Isolated local tests only. Never enable these on a public host.
+# COMMERCE_TEST_ADAPTERS=true
+# DEV_UNTRACKED_UNKNOWN_STOCK=true
 MYPOS_SANDBOX=true
 MYPOS_SID=
 MYPOS_WALLET=

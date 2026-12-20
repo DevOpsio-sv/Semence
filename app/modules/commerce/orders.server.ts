@@ -1,9 +1,17 @@
 import { recordStock, stockStatement } from "../catalogue/inventory.server";
 import { getSellableVariant } from "./catalog.server";
-import { contentWeightGrams, quantityBlockReason, type PurchaseOptions } from "./availability";
+import { quantityBlockReason, type PurchaseOptions } from "./availability";
 import { loadCart, type CartView } from "./cart.server";
 import { getSettings, settingValue } from "./settings.server";
-import { calculateShipment, speedyConfig, SPEEDY_SERVICE_STANDARD } from "../delivery/speedy.server";
+import {
+  calculateShipment,
+  destinationServices,
+  findSites,
+  pickCalculation,
+  speedyConfig,
+  validateAddress,
+} from "../delivery/speedy.server";
+import { resolveOfficeSelection } from "../delivery/shipments.server";
 import { myposConfig } from "../payments/mypos.server";
 import { queueNotification } from "../notifications/adapter.server";
 
@@ -21,6 +29,8 @@ export type CheckoutInput = {
   siteName?: string;
   address?: string;
   postcode?: string;
+  street?: string;
+  streetNo?: string;
   paymentMethod: PaymentMethod;
   invoiceRequested: boolean;
   invoiceCompany?: string;
@@ -29,6 +39,20 @@ export type CheckoutInput = {
   invoiceAddress?: string;
   legal: boolean;
   requestId: string;
+  acceptedDeliveryMinor?: number;
+};
+
+export type DeliveryQuote = {
+  amountMinor: number;
+  source: "speedy" | "dev_test";
+  note: string | null;
+  serviceId: string | null;
+  weightG: number | null;
+  officeName: string | null;
+  siteId: string | null;
+  siteName: string | null;
+  pickupDate: string | null;
+  deliveryDeadline: string | null;
 };
 
 function publicRef() {
@@ -36,40 +60,110 @@ function publicRef() {
   return `SEM-${n}`;
 }
 
-export async function quoteDelivery(db: D1Database, env: Env, cart: CartView, input: Pick<CheckoutInput, "deliveryMethod" | "officeId" | "siteId" | "address" | "postcode" | "paymentMethod">, testAdapters: boolean) {
-  const settings = await getSettings(db);
-  const overhead = settingValue(settings, "packaging_overhead_g");
+function parcelWeightGrams(cart: CartView, overhead: string | null) {
   let contentGrams = 0;
+  const missing: string[] = [];
   for (const line of cart.lines) {
-    const grams = contentWeightGrams(line);
-    if (grams === null) {
-      if (testAdapters) return { amountMinor: 0, source: "dev_test" as const, note: "Тестова доставка: липсва потвърдено тегло за реална тарифа на Speedy." };
-      throw new Error("Липсва потвърдено тегло за част от продуктите. Доставката не може да бъде изчислена.");
-    }
-    contentGrams += grams * line.quantity;
+    if (!line.shipping_weight_g || line.shipping_weight_g < 1) missing.push(line.product_name);
+    else contentGrams += line.shipping_weight_g * line.quantity;
   }
-  if (!overhead) {
-    if (testAdapters) return { amountMinor: 0, source: "dev_test" as const, note: "Тестова доставка: търговецът още не е задал тегло на опаковката." };
-    throw new Error("Теглото на опаковката не е конфигурирано.");
+  if (missing.length) {
+    throw new Error(`Липсва потвърдено тегло за доставка: ${missing.join(", ")}.`);
   }
-  const weightKg = (contentGrams + Number(overhead)) / 1000;
+  if (!overhead || Number(overhead) < 1) throw new Error("Теглото на опаковката не е конфигурирано.");
+  return contentGrams + Number(overhead);
+}
+
+export async function quoteDelivery(
+  db: D1Database,
+  env: Env,
+  cart: CartView,
+  input: Pick<CheckoutInput, "deliveryMethod" | "officeId" | "siteId" | "siteName" | "address" | "postcode" | "street" | "streetNo" | "paymentMethod">,
+  testAdapters: boolean,
+): Promise<DeliveryQuote> {
+  const settings = await getSettings(db);
+  if (testAdapters && env.SEMENCE_RUNTIME !== "production") {
+    return {
+      amountMinor: 0, source: "dev_test", note: "Изолирана тестова тарифа.",
+      serviceId: null, weightG: null, officeName: null, siteId: input.siteId ?? null, siteName: input.siteName ?? null,
+      pickupDate: null, deliveryDeadline: null,
+    };
+  }
+  const weightG = parcelWeightGrams(cart, settingValue(settings, "packaging_overhead_g"));
   const speedy = speedyConfig(env);
-  if (!speedy) {
-    if (testAdapters) return { amountMinor: 0, source: "dev_test" as const, note: "Тестова доставка: Speedy credentials are not configured." };
-    throw new Error("Доставката със Speedy не е конфигурирана.");
+  if (!speedy) throw new Error("Доставката със Speedy временно не е налична.");
+
+  let recipient: Record<string, unknown>;
+  let officeName: string | null = null;
+  let siteId = input.siteId ?? null;
+  let siteName = input.siteName ?? null;
+
+  if (input.deliveryMethod === "speedy_office" || input.deliveryMethod === "speedy_locker") {
+    const officeId = Number(input.officeId);
+    if (!Number.isInteger(officeId) || officeId < 1) throw new Error("Избери офис или автомат на Speedy.");
+    const office = await resolveOfficeSelection(env, officeId, input.deliveryMethod === "speedy_locker" ? "APT" : "OFFICE");
+    officeName = office.name;
+    siteId = office.siteId ? String(office.siteId) : siteId;
+    recipient = { privatePerson: true, pickupOfficeId: office.id };
+  } else {
+    if (!input.siteName?.trim() && !input.siteId) throw new Error("Посочи населено място.");
+    if (!siteId && input.siteName) {
+      const sites = (await findSites(speedy, input.siteName.trim())).sites ?? [];
+      const match = sites.find((site) => site.name.toLocaleLowerCase("bg-BG") === input.siteName!.trim().toLocaleLowerCase("bg-BG")) ?? sites[0];
+      if (!match) throw new Error("Населеното място не е намерено в Speedy.");
+      siteId = String(match.id);
+      siteName = match.name;
+    }
+    const address = {
+      countryId: 100,
+      siteId: Number(siteId),
+      postCode: input.postcode,
+      streetName: input.street,
+      streetNo: input.streetNo,
+      addressNote: input.address,
+    };
+    await validateAddress(speedy, address);
+    recipient = { privatePerson: true, addressLocation: { siteId: Number(siteId) } };
   }
-  const calc = await calculateShipment(speedy, {
-    officeId: input.officeId ? Number(input.officeId) : undefined,
-    siteId: input.siteId ? Number(input.siteId) : undefined,
-    address: input.address,
-    postcode: input.postcode,
-    weightKg,
-    serviceIds: [SPEEDY_SERVICE_STANDARD],
-    codMinor: input.paymentMethod === "cod" ? cart.subtotalMinor : undefined,
+
+  const destination = await destinationServices(speedy, recipient);
+  let serviceIds = (destination.services ?? []).map((service) => service.id).filter((id) => Number.isInteger(id));
+  const preferred = env.SPEEDY_SERVICE_ID ? Number(env.SPEEDY_SERVICE_ID) : NaN;
+  if (Number.isInteger(preferred) && serviceIds.includes(preferred)) serviceIds = [preferred];
+  if (!serviceIds.length) throw new Error("Няма налична услуга на Speedy за тази дестинация.");
+
+  let calc = await calculateShipment(speedy, {
+    recipient,
+    serviceIds,
+    weightKg: weightG / 1000,
   });
-  const price = calc.calculations?.[0]?.price?.total;
-  if (typeof price !== "number") throw new Error("Speedy не върна цена за доставка.");
-  return { amountMinor: Math.round(price * 100), source: "speedy" as const, note: null as string | null };
+  let chosen = pickCalculation(calc.calculations);
+  if (input.paymentMethod === "cod") {
+    const shippingMinor = Math.round((chosen.price?.total ?? 0) * 100);
+    calc = await calculateShipment(speedy, {
+      recipient,
+      serviceIds: [chosen.serviceId],
+      weightKg: weightG / 1000,
+      codAmount: (cart.subtotalMinor + shippingMinor) / 100,
+    });
+    chosen = pickCalculation(calc.calculations);
+  }
+  const currency = chosen.price?.currency;
+  if (currency && currency !== "EUR") throw new Error("Speedy върна валута, различна от EUR.");
+  const total = chosen.price!.total!;
+  const amountMinor = Math.round(total * 100);
+  return {
+    amountMinor,
+    source: "speedy",
+    note: chosen.deliveryDeadline ? `Очакван срок: ${chosen.deliveryDeadline}` : null,
+    serviceId: String(chosen.serviceId),
+    weightG,
+    officeName,
+    siteId,
+    siteName,
+    pickupDate: chosen.pickupDate ?? null,
+    deliveryDeadline: chosen.deliveryDeadline ?? null,
+  };
 }
 
 export function paymentMethods(env: Env, settings: Awaited<ReturnType<typeof getSettings>>, testAdapters: boolean) {
@@ -88,12 +182,12 @@ export function paymentMethods(env: Env, settings: Awaited<ReturnType<typeof get
     available: codReady,
     note: codReady ? undefined : "Наложеният платеж изисква договор и настройки на Speedy.",
   });
-  if (testAdapters) {
+  if (testAdapters && env.SEMENCE_RUNTIME !== "production") {
     methods.push({
       id: "dev_test",
-      label: "DEV тестово плащане (не е реална транзакция)",
+      label: "Изолирано тестово плащане",
       available: true,
-      note: "Използва се само в DEV среда. Не маркира реално плащане към myPOS.",
+      note: "Само за локални автоматизирани тестове.",
     });
   }
   return methods;
@@ -123,10 +217,14 @@ export async function createOrder(db: D1Database, env: Env, cartId: string, inpu
   if (!chosen?.available) throw new Error(chosen?.note ?? "Избраният начин на плащане не е наличен.");
 
   const quote = await quoteDelivery(db, env, cart, input, options.testAdapters);
+  if (typeof input.acceptedDeliveryMinor === "number" && input.acceptedDeliveryMinor !== quote.amountMinor) {
+    throw new Error("Цената за доставка се промени. Изчисли я отново преди потвърждение.");
+  }
   const taxMinor = 0;
   const total = cart.subtotalMinor + quote.amountMinor + taxMinor;
   const orderId = crypto.randomUUID();
   const ref = publicRef();
+  const accessToken = [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, "0")).join("");
   const ttl = Number(settingValue(settings, "reservation_ttl_minutes") || "30");
   const expires = new Date(Date.now() + ttl * 60_000).toISOString();
 
@@ -139,15 +237,17 @@ export async function createOrder(db: D1Database, env: Env, cartId: string, inpu
         delivery_method, delivery_office_id, delivery_office_name, delivery_site_id, delivery_site_name,
         delivery_address, delivery_postcode, payment_method, currency, subtotal_minor, delivery_minor,
         tax_minor, total_minor, delivery_quote_source, order_status, payment_status, shipment_status,
-        reservation_status, legal_acknowledged
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'EUR', ?, ?, ?, ?, ?, 'pending_confirmation', ?, 'unshipped', ?, 1)
+        reservation_status, legal_acknowledged, access_token, delivery_service_id, delivery_quote_at, delivery_weight_g,
+        delivery_street, delivery_street_no
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'EUR', ?, ?, ?, ?, ?, 'pending_confirmation', ?, 'unshipped', ?, 1, ?, ?, ?, ?, ?, ?)
     `).bind(
       orderId, ref, cartId, input.requestId, input.name.trim(), input.email.trim().toLowerCase(), input.phone.trim(),
       input.invoiceRequested ? 1 : 0, input.invoiceCompany ?? null, input.invoiceEik ?? null, input.invoiceVat ?? null, input.invoiceAddress ?? null,
-      input.deliveryMethod, input.officeId ?? null, input.officeName ?? null, input.siteId ?? null, input.siteName ?? null,
+      input.deliveryMethod, input.officeId ?? null, quote.officeName ?? input.officeName ?? null, quote.siteId ?? input.siteId ?? null, quote.siteName ?? input.siteName ?? null,
       input.address ?? null, input.postcode ?? null, input.paymentMethod, cart.subtotalMinor, quote.amountMinor,
       taxMinor, total, quote.source, input.paymentMethod === "cod" ? "unpaid" : "pending",
       tracksAny ? "held" : "none",
+      accessToken, quote.serviceId, new Date().toISOString(), quote.weightG, input.street ?? null, input.streetNo ?? null,
     ),
   ];
 
@@ -189,7 +289,7 @@ export async function createOrder(db: D1Database, env: Env, cartId: string, inpu
     orderId, kind: "order_confirmation", recipient: input.email.trim().toLowerCase(),
     subject: `Поръчка ${ref}`, text: `Поръчка ${ref} е приета.`, allowLive: false,
   });
-  return order!;
+  return { ...order!, access_token: accessToken };
 }
 
 export async function markPaid(db: D1Database, env: Env, orderId: string, providerRef: string, amountMinor: number, currency: string) {

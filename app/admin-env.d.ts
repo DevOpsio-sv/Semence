@@ -21,6 +21,8 @@
     MYPOS_SANDBOX?: string;
     SPEEDY_USERNAME?: string;
     SPEEDY_PASSWORD?: string;
+    SPEEDY_SERVICE_ID?: string;
+    SPEEDY_CLIENT_ID?: string;
     NOTIFY_PROVIDER?: string;
     NOTIFY_API_KEY?: string;
     NOTIFY_FROM?: string;

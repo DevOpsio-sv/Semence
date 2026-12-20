@@ -33,17 +33,20 @@ export function commerceEnabled(env: Env | undefined, url: URL, options: {
 }
 
 export function testAdaptersEnabled(env: Env | undefined, url: URL) {
-  return Boolean(env && env.COMMERCE_TEST_ADAPTERS === "true" && (isRemoteDevRequest(env, url) || isLoopbackHost(url.hostname)));
+  if (!env || env.SEMENCE_RUNTIME === "production") return false;
+  if (env.COMMERCE_TEST_ADAPTERS !== "true") return false;
+  return isLoopbackHost(url.hostname);
 }
 
 export function devUnknownStockPurchasable(env: Env | undefined, url: URL) {
   if (!env || env.SEMENCE_RUNTIME === "production") return false;
   if (env.DEV_UNTRACKED_UNKNOWN_STOCK !== "true") return false;
-  return isRemoteDevRequest(env, url) || isLoopbackHost(url.hostname);
+  return isLoopbackHost(url.hostname);
 }
 
 export function adminAuthEnabled(env: Env, url: URL) {
   if (isLoopbackHost(url.hostname) && env.ADMIN_LOCAL_AUTH_ENABLED === "true") return true;
+  if (env.SEMENCE_RUNTIME === "production" && env.ADMIN_AUTH_ENABLED === "true") return true;
   return isRemoteDevRequest(env, url) && env.ADMIN_AUTH_ENABLED === "true";
 }
 

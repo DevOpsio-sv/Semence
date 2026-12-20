@@ -36,10 +36,11 @@ export default function LegalPage({ loaderData }: Route.ComponentProps) {
   return (
     <main className="container-shell section-block">
       <h1>{page.title}</h1>
-      {page.approval_status !== "approved" && (
-        <p className="commerce-note" role="status">Този текст изисква одобрение от търговеца или правен преглед и не е окончателен документ.</p>
+      {page.publication_status !== "published" ? (
+        <p className="commerce-note" role="status">Тази страница все още не е публикувана.</p>
+      ) : (
+        <p>{page.body}</p>
       )}
-      <p>{page.body}</p>
     </main>
   );
 }

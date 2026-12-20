@@ -67,7 +67,6 @@ export function SiteHeader() {
   const cartCount = root?.cartCount ?? 0;
   return (
     <header className="site-header">
-      <p className="site-notice">{root?.commerce ? "DEV магазин · Чернови продукти са видими само в тази среда" : "Преглед на проекта · Онлайн поръчките още не са активни"}</p>
       <div className="container-shell header-inner">
         <Logo />
         <div className="desktop-nav"><Navigation /></div>

@@ -18,7 +18,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const { results } = await db.prepare(`SELECT id, public_ref, customer_name, customer_email, total_minor, order_status, payment_status, shipment_status, created_at FROM orders WHERE ${where.join(" AND ")} ORDER BY created_at DESC LIMIT 200`)
     .bind(...bind).all<Record<string, unknown>>();
   const body = `
-    <h1>Поръчки</h1>
+    <h1>Поръчки и доставки</h1>
     <div class="card">
       <form class="toolbar" method="get">
         <div><label>Търсене<input name="q" value="${esc(q)}"/></label></div>
@@ -36,6 +36,6 @@ export async function loader({ request, context }: Route.LoaderArgs) {
         <td><a class="btn secondary" href="/admin/orders/${encodeURIComponent(String(o.id))}">Отвори</a></td>
       </tr>`).join("") || '<tr><td colspan="7">Няма поръчки.</td></tr>'}
     </tbody></table></div>`;
-  return { html: adminPage("Поръчки — Семенце админ", body, user, session.csrf_token) };
+  return { html: adminPage("Поръчки и доставки — Семенце админ", body, user, session.csrf_token) };
 }
 export default function Page({ loaderData }: Route.ComponentProps){ return <AdminHtml html={loaderData.html} />; }

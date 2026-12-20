@@ -109,6 +109,16 @@ it("does not mark an order paid from an unsigned myPOS notification", async () =
   expect(await db.prepare("SELECT payment_status FROM orders WHERE id = ?").bind(order!.id).first("payment_status")).toBe(order!.payment_status);
 });
 
+it("refuses a live delivery quote when Speedy credentials or weights are missing", async () => {
+  const cart = await ensureCart(db, new Request("https://example.test/cart"));
+  await addToCart(db, cart.id, "COM-TOM-1", 1, closed);
+  const view = await loadCart(db, cart.id, closed);
+  const { quoteDelivery } = await import("../../app/modules/commerce/orders.server.ts");
+  await expect(quoteDelivery(db, { DB: db, SEMENCE_RUNTIME: "production" } as Env, view, {
+    deliveryMethod: "speedy_office", officeId: "14", paymentMethod: "cod",
+  }, false)).rejects.toThrow(/тегло|Speedy|опаковк/i);
+});
+
 it("expires unpaid reservations without treating unknown stock as available", async () => {
   await db.prepare("UPDATE inventory_reservations SET expires_at = '2000-01-01T00:00:00.000Z' WHERE status = 'held'").run();
   await expireReservations(db);

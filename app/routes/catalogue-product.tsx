@@ -146,9 +146,6 @@ export default function CatalogueProduct({ loaderData }: Route.ComponentProps) {
             ) : (
               <p className="commerce-note">{decision.reason ?? "Продуктът не може да бъде поръчан."}</p>
             )}
-            {decision.purchasable && !decision.tracksStock && selected && !selected.stock_known && (
-              <p className="commerce-note">Наличността не е записана в склада. Тестовата поръчка не променя складовите количества.</p>
-            )}
           </div>
           <Link className="text-action" to={crumb ? productLink(crumb.path) : "/shop"}>Разгледай още семена <Icon name="arrow" /></Link>
         </section>

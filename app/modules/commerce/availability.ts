@@ -54,7 +54,7 @@ export function evaluatePurchase(variant: SellableVariant | null, options: Pick<
     if (options.devUnknownStockPurchasable) {
       return {
         purchasable: true, tracksStock: false, maxQuantity: 99, reason: null,
-        label: "DEV тест: наличността не е записана в склада",
+        label: "Поръчва се",
       };
     }
     return {

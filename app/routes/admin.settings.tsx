@@ -18,9 +18,9 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const body = `
     <h1>Настройки</h1>
     <div class="card"><h2>Интеграции</h2>
-      <p>myPOS: ${myposConfigured(env) ? "credentials present" : "credentials missing — card payments stay disabled"}</p>
-      <p>Speedy: ${speedyConfigured(env) ? "credentials present" : "credentials missing — live rates and labels stay disabled"}</p>
-      <p>Известия: ${env.NOTIFY_API_KEY ? "provider configured" : "provider missing — DEV does not send customer email"}</p>
+      <p>myPOS: ${myposConfigured(env) ? "конфигуриран" : "липсват данни — картовите плащания са изключени"}</p>
+      <p>Speedy: ${speedyConfigured(env) ? "конфигуриран" : "липсват данни — тарифите и товарителниците са изключени"}</p>
+      <p>Известия: ${env.NOTIFY_API_KEY ? "доставчикът е конфигуриран" : "няма конфигуриран доставчик за имейл"}</p>
     </div>
     <div class="card"><h2>Търговски настройки</h2>
       <form method="post">

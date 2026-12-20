@@ -35,8 +35,9 @@ describe("runtime environment", () => {
     const remote = new URL("https://semence.vasileva-silvena.workers.dev/shop");
     const other = new URL("https://semence.bg/shop");
     const flagged = { ...env, DEV_UNTRACKED_UNKNOWN_STOCK: "true" } as Env;
-    expect(devUnknownStockPurchasable(flagged, remote)).toBe(true);
+    expect(devUnknownStockPurchasable(flagged, remote)).toBe(false);
     expect(devUnknownStockPurchasable(flagged, other)).toBe(false);
+    expect(devUnknownStockPurchasable(flagged, new URL("http://127.0.0.1:4173/shop"))).toBe(true);
     expect(devUnknownStockPurchasable({ ...flagged, SEMENCE_RUNTIME: "production" } as Env, remote)).toBe(false);
     expect(devUnknownStockPurchasable(env, remote)).toBe(false);
   });
