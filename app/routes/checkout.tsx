@@ -290,7 +290,7 @@ export default function CheckoutPage({ loaderData, actionData }: Route.Component
           <p>Междинна сума: {formatEur(cart.subtotalMinor)}</p>
           {quote ? (
             <>
-              <p>Доставка: {formatEur(quote.quote.amountMinor)}</p>
+              <p>Доставка: {quote.quote.note === "Безплатна доставка със Спиди" ? "Безплатна" : formatEur(quote.quote.amountMinor)}</p>
               {quote.quote.note && <p className="commerce-note">{quote.quote.note}</p>}
               <p><strong>Общо: {formatEur(quote.totalMinor)}</strong></p>
             </>

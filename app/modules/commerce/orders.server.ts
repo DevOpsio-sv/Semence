@@ -44,6 +44,12 @@ export type CheckoutInput = {
   acceptedDeliveryMinor?: number;
 };
 
+export const FREE_SPEEDY_SHIPPING_ABOVE_MINOR = 2500;
+
+export function customerDeliveryMinor(subtotalMinor: number, speedyMinor: number) {
+  return subtotalMinor > FREE_SPEEDY_SHIPPING_ABOVE_MINOR ? 0 : speedyMinor;
+}
+
 export type DeliveryQuote = {
   amountMinor: number;
   source: "speedy" | "dev_test";
@@ -150,24 +156,28 @@ export async function quoteDelivery(
     weightKg: weightG / 1000,
   });
   let chosen = pickCalculation(calc.calculations);
+  const quotedShippingMinor = Math.round((chosen.price?.total ?? 0) * 100);
+  const amountMinorPreview = customerDeliveryMinor(cart.subtotalMinor, quotedShippingMinor);
   if (input.paymentMethod === "cod") {
-    const shippingMinor = Math.round((chosen.price?.total ?? 0) * 100);
     calc = await calculateShipment(speedy, {
       recipient,
       serviceIds: [chosen.serviceId],
       weightKg: weightG / 1000,
-      codAmount: (cart.subtotalMinor + shippingMinor) / 100,
+      codAmount: (cart.subtotalMinor + amountMinorPreview) / 100,
     });
     chosen = pickCalculation(calc.calculations);
   }
   const currency = chosen.price?.currency;
   if (currency && currency !== "EUR") throw new Error("Speedy върна валута, различна от EUR.");
   const total = chosen.price!.total!;
-  const amountMinor = Math.round(total * 100);
+  const speedyMinor = Math.round(total * 100);
+  const amountMinor = customerDeliveryMinor(cart.subtotalMinor, speedyMinor);
   return {
     amountMinor,
     source: "speedy",
-    note: chosen.deliveryDeadline ? `Очакван срок: ${chosen.deliveryDeadline}` : null,
+    note: cart.subtotalMinor > FREE_SPEEDY_SHIPPING_ABOVE_MINOR
+      ? "Безплатна доставка със Спиди"
+      : chosen.deliveryDeadline ? `Очакван срок: ${chosen.deliveryDeadline}` : null,
     serviceId: String(chosen.serviceId),
     weightG,
     officeName,

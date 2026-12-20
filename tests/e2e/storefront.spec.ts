@@ -5,7 +5,7 @@ test("mobile menu opens with the keyboard, dismisses with Escape and closes afte
   await page.goto("/");
   const menu = page.locator("summary").filter({ hasText: "Меню" });
   const nav = page.getByRole("navigation", { name: "Основна навигация" });
-  const search = page.getByRole("search", { name: "Търсене в мобилното меню" }).getByRole("searchbox");
+  const search = page.getByRole("search", { name: "Търсене на продукти" }).getByRole("searchbox");
 
   await expect(nav).toBeHidden();
   await menu.focus();
@@ -14,7 +14,7 @@ test("mobile menu opens with the keyboard, dismisses with Escape and closes afte
   expect((await menu.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   expect((await search.boundingBox())?.width).toBeGreaterThan(280);
   await page.keyboard.press("Tab");
-  await expect(search).toBeFocused();
+  await expect(nav.getByRole("link", { name: "Магазин" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(menu).toBeFocused();
   await expect(nav).toBeHidden();
@@ -24,7 +24,6 @@ test("mobile menu opens with the keyboard, dismisses with Escape and closes afte
   await expect(page).toHaveURL(/\/journal$/);
   await expect(nav).toBeHidden();
 
-  await menu.click();
   await search.fill("домати и пипер");
   await search.press("Enter");
   await expect.poll(() => new URL(page.url()).searchParams.get("q")).toBe("домати и пипер");

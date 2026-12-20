@@ -72,14 +72,18 @@ export function ProductCards({ products }: { products: CatalogueCard[] }) {
       {products.map((product, index) => {
         const pack = packText(product.pack_unit, product.pack_milli);
         const saved = favorites.has(product.id);
+        const name = displayName(product.name, product.pack_unit, product.pack_milli);
+        const needsChoice = (product.variant_count ?? 1) > 1;
+        const canAdd = Boolean(product.purchasable && product.sku && !needsChoice);
         return (
-          <li key={product.id}>
+          <li key={product.id} className="catalogue-item">
             <Link className="catalogue-card" to={productLink(product.path)}>
               <ProductPhoto image={product.image} eager={index < 2}
-                sizes="(max-width: 767px) 46vw, (max-width: 1023px) 31vw, (max-width: 1439px) 22vw, 240px" />
+                sizes="(max-width: 479px) 46vw, (max-width: 767px) 31vw, (max-width: 1023px) 30vw, (max-width: 1439px) 22vw, 240px" />
               <div className="catalogue-card-copy">
                 {product.brand_names && <p className="catalogue-brand">{product.brand_names}</p>}
-                <h3 title={product.name}>{displayName(product.name, product.pack_unit, product.pack_milli)}</h3>
+                <h3 title={product.name}>{name}</h3>
+                {pack && <p className="catalogue-pack">{pack}</p>}
                 <p className="catalogue-card-bottom">
                   <strong>{priceText(product.price_minor)}</strong>
                   {pack && <span>{pack}</span>}
@@ -91,26 +95,29 @@ export function ProductCards({ products }: { products: CatalogueCard[] }) {
                 )}
               </div>
             </Link>
-            <div className="catalogue-card-actions">
-              <Form method="post" action="/favorites">
-                <input type="hidden" name="intent" value="toggle" />
-                <input type="hidden" name="product_id" value={product.id} />
-                <button className="favorite-toggle" type="submit" aria-pressed={saved}
-                  aria-label={saved ? `Премахни ${displayName(product.name, product.pack_unit, product.pack_milli)} от любими` : `Добави ${displayName(product.name, product.pack_unit, product.pack_milli)} в любими`}>
-                  <Icon name="heart" />
+            <Form method="post" action="/favorites" className="catalogue-card-favorite">
+              <input type="hidden" name="intent" value="toggle" />
+              <input type="hidden" name="product_id" value={product.id} />
+              <button className="favorite-toggle" type="submit" aria-pressed={saved}
+                aria-label={saved ? `Премахни ${name} от любими` : `Добави ${name} в любими`}>
+                <Icon name="heart" />
+              </button>
+            </Form>
+            {canAdd ? (
+              <Form method="post" action="/cart" className="catalogue-card-buy">
+                <input type="hidden" name="intent" value="add" />
+                <input type="hidden" name="sku" value={product.sku} />
+                <input type="hidden" name="quantity" value="1" />
+                <button className="card-cart-btn" type="submit" aria-label={`Добави ${name} в количката`}>
+                  <Icon name="cart" />
                 </button>
               </Form>
-              {product.purchasable && product.sku ? (
-                <Form method="post" action="/cart" className="catalogue-card-buy">
-                  <input type="hidden" name="intent" value="add" />
-                  <input type="hidden" name="sku" value={product.sku} />
-                  <input type="hidden" name="quantity" value="1" />
-                  <button className="btn-primary" type="submit">Добави в количката</button>
-                </Form>
-              ) : (
-                <Link className="btn-secondary catalogue-card-view" to={productLink(product.path)}>Виж продукта</Link>
-              )}
-            </div>
+            ) : (
+              <Link className="card-cart-btn catalogue-card-view" to={productLink(product.path)}
+                aria-label={needsChoice ? `Избери вариант за ${name}` : `Виж ${name}`}>
+                <Icon name={needsChoice ? "arrow" : "cart"} />
+              </Link>
+            )}
           </li>
         );
       })}

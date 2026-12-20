@@ -5,26 +5,41 @@ import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { SeedSearch } from "./SeedSearch";
 
-const navigation = [
-  { to: "/shop", label: "Магазин" },
+const catalogueLinks = [
+  { to: shopUrl(vegetables.slug), label: vegetables.label },
+  { to: shopUrl("podpravki"), label: "Подправки" },
+  { to: shopUrl("cvetya"), label: "Цветя" },
+  { to: shopUrl("dini"), label: "Дини и пъпеши" },
   { to: "/calendar", label: "Градински календар" },
-  { to: "/journal", label: "Дневник" },
   { to: "/garden-planner", label: "Градински планер" },
+  { to: "/journal", label: "Съвети" },
 ];
 
 function Navigation() {
   const { pathname } = useLocation();
   const [params] = useSearchParams();
-  const current = pathname === "/shop" && params.get("category") === vegetables.slug
-    ? shopUrl(vegetables.slug)
-    : pathname;
+  const currentCategory = pathname === "/shop" ? params.get("category") : null;
 
   return (
     <nav className="main-nav" aria-label="Основна навигация">
       <ul>
-        {navigation.map(({ to, label }) => (
-          <li key={to}><Link to={to} aria-current={current === to || (to === "/shop" && pathname.startsWith("/shop")) ? "page" : undefined}>{label}</Link></li>
-        ))}
+        <li>
+          <Link className="nav-catalogue" to="/shop" aria-current={pathname === "/shop" && !currentCategory ? "page" : undefined}>
+            <Icon name="menu" />
+            Каталог
+          </Link>
+        </li>
+        {catalogueLinks.map(({ to, label }) => {
+          const category = to.startsWith("/shop?category=") ? to.slice("/shop?category=".length) : null;
+          const current = category
+            ? currentCategory === category
+            : pathname === to || pathname.startsWith(`${to}/`);
+          return (
+            <li key={to}>
+              <Link to={to} aria-current={current ? "page" : undefined}>{label}</Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );
@@ -74,8 +89,16 @@ function MobileMenu() {
         <span className="menu-label">Меню</span>
       </summary>
       <div className="mobile-menu-panel">
-        <SeedSearch label="Търсене в мобилното меню" />
-        <Navigation />
+        <nav className="main-nav" aria-label="Основна навигация">
+          <ul>
+            <li><Link to="/shop">Магазин</Link></li>
+            <li><Link to="/calendar">Градински календар</Link></li>
+            <li><Link to="/journal">Дневник</Link></li>
+            <li><Link to="/garden-planner">Градински планер</Link></li>
+            <li><Link to="/favorites">Любими</Link></li>
+            <li><Link to="/info/contact">Контакт</Link></li>
+          </ul>
+        </nav>
         <CategoryNav compact />
       </div>
     </details>
@@ -88,23 +111,39 @@ export function SiteHeader() {
   const favoriteCount = root?.favoriteCount ?? 0;
   return (
     <header className="site-header">
+      <div className="utility-bar">
+        <p className="utility-inner">
+          <Icon name="truck" />
+          Безплатна доставка със Спиди при поръчки над 25 €
+        </p>
+      </div>
       <div className="container-shell header-inner">
+        <MobileMenu />
         <Logo />
-        <div className="desktop-nav"><Navigation /></div>
         <div className="desktop-search"><SeedSearch label="Търсене в основната навигация" /></div>
         <div className="header-tools">
           <Link className="header-icon-link favorite-link" to="/favorites" aria-label={`Любими, ${favoriteCount} продукта`}>
             <Icon name="heart" />
-            {favoriteCount > 0 ? <span>{favoriteCount}</span> : null}
+            <span className="header-tool-label">Любими</span>
+            {favoriteCount > 0 ? <span className="header-count">{favoriteCount}</span> : null}
           </Link>
           <Link className="header-icon-link cart-link" to="/cart" aria-label={`Количка, ${cartCount} артикула`}>
             <Icon name="cart" />
-            <span>{cartCount}</span>
+            <span className="header-tool-label">Количка</span>
+            <span className="header-count">{cartCount}</span>
           </Link>
         </div>
-        <MobileMenu />
       </div>
-      <CategoryNav />
+      <div className="header-search">
+        <div className="container-shell">
+          <SeedSearch label="Търсене на продукти" />
+        </div>
+      </div>
+      <div className="desktop-nav">
+        <div className="container-shell">
+          <Navigation />
+        </div>
+      </div>
     </header>
   );
 }

@@ -17,11 +17,13 @@ export function SectionHeading({ id, title, lead, action }: { id: string; title:
 export function CategoryGrid({ category, query, counts = {}, compact = false }: {
   category?: string; query?: string; counts?: Record<string, number>; compact?: boolean;
 }) {
-  const items = [
-    { slug: vegetables.slug, label: vegetables.label, image: "harvest-basket.webp" },
-    ...cropCategories,
-  ];
-  return (
+  const items = compact
+    ? cropCategories
+    : [
+      { slug: vegetables.slug, label: vegetables.label, image: "harvest-basket.webp" },
+      ...cropCategories,
+    ];
+  const list = (
     <ul className={compact ? "category-scroller" : "crop-grid"}>
       {items.map(({ slug, label, image }) => (
         <li key={slug}>
@@ -35,6 +37,7 @@ export function CategoryGrid({ category, query, counts = {}, compact = false }: 
       ))}
     </ul>
   );
+  return compact ? <div className="category-scroll-wrap">{list}</div> : list;
 }
 
 export function StorefrontEmptyState({ children, title }: { children: ReactNode; title: string }) {

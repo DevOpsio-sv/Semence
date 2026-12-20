@@ -52,6 +52,7 @@ export async function attachCardAvailability<T extends { id: string }>(
       sku: chosen?.variant.sku,
       availability_label: chosen?.decision.label ?? "Не е наличен",
       purchasable: Boolean(chosen?.decision.purchasable),
+      variant_count: variants.length,
     };
   });
 }

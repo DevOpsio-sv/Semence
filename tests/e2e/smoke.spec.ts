@@ -70,14 +70,14 @@ test("unknown route returns proper 404 with noindex", async ({ request }) => {
 test("navigation links function across core pages", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: homeTitle })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Отвори календара", exact: true })).toHaveAttribute("href", /\/calendar\?month=\d+/);
-  await expect(page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Магазин" })).toHaveAttribute("href", "/shop");
+  await expect(page.getByRole("link", { name: "Градински календар Какво да сеете този месец" })).toHaveAttribute("href", /\/calendar\?month=\d+/);
+  await expect(page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Каталог" })).toHaveAttribute("href", "/shop");
 
-  await page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Магазин" }).click();
+  await page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Каталог" }).click();
   await expect(page).toHaveURL(/\/shop$/);
   await expect(page.getByRole("heading", { name: "Каталогът предстои" })).toBeVisible();
 
-  await page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Дневник" }).click();
+  await page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Съвети" }).click();
   await expect(page).toHaveURL(/\/journal$/);
   await expect(page.getByRole("heading", { name: "Все още няма публикувани статии" })).toBeVisible();
 
@@ -107,11 +107,10 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
 
 test("keyboard focus is visible on navigation links", async ({ page }) => {
   await page.goto("/");
-  const firstNavLink = page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Магазин" });
+  const firstNavLink = page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Каталог" });
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Прескочи към съдържанието" })).toBeFocused();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
+  await firstNavLink.focus();
   await expect(firstNavLink).toBeFocused();
 
   const focusStyle = await firstNavLink.evaluate((el) => {

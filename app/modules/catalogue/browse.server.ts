@@ -12,6 +12,7 @@ export type CatalogueCard = CatalogueProduct & {
   sku?: string;
   availability_label?: string;
   purchasable?: boolean;
+  variant_count?: number;
 };
 type Category = { slug: string; name: string; parent_slug: string | null; path: string; total: number };
 type Brand = { id: number; name: string; total: number };
