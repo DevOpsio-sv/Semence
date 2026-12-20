@@ -1,5 +1,6 @@
 import { recordStock, stockStatement } from "../catalogue/inventory.server";
-import { contentWeightGrams, getSellableVariant, purchaseBlockReason } from "./catalog.server";
+import { getSellableVariant } from "./catalog.server";
+import { contentWeightGrams, purchaseBlockReason } from "./availability";
 import { loadCart, type CartView } from "./cart.server";
 import { getSettings, settingValue } from "./settings.server";
 import { calculateShipment, speedyConfig, SPEEDY_SERVICE_STANDARD } from "../delivery/speedy.server";

@@ -6,7 +6,8 @@ import { cataloguePreviewEnabled, testAdaptersEnabled } from "../modules/runtime
 import { ensureCart, loadCart } from "../modules/commerce/cart.server";
 import { checkoutCookie } from "../modules/commerce/cookies.server";
 import { formatEur } from "../modules/commerce/money";
-import { createOrder, paymentMethods, type DeliveryMethod, type PaymentMethod } from "../modules/commerce/orders.server";
+import { createOrder, paymentMethods } from "../modules/commerce/orders.server";
+import type { DeliveryMethod, PaymentMethod } from "../modules/commerce/orders.server";
 import { getSettings } from "../modules/commerce/settings.server";
 import { findOffices, findSites, speedyConfig } from "../modules/delivery/speedy.server";
 

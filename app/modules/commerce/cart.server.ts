@@ -1,5 +1,6 @@
 import { cartCookie } from "./cookies.server";
-import { getSellableVariant, purchaseBlockReason, type SellableVariant } from "./catalog.server";
+import { getSellableVariant } from "./catalog.server";
+import { purchaseBlockReason, type SellableVariant } from "./availability";
 
 export type CartLine = SellableVariant & { quantity: number; line_total_minor: number };
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatEur, minorToDecimal, parseDecimalToMinor } from "../../app/modules/commerce/money";
-import { contentWeightGrams, purchaseBlockReason } from "../../app/modules/commerce/catalog.server";
+import { contentWeightGrams, purchaseBlockReason } from "../../app/modules/commerce/availability";
 import { concatenateMyposValues } from "../../app/modules/payments/mypos.server";
 
 describe("commerce money and availability", () => {

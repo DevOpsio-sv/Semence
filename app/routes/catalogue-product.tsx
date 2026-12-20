@@ -7,7 +7,8 @@ import { htmlSecurityHeaders } from "../lib/security";
 import { getProductPreview } from "../modules/catalogue/browse.server";
 import { cataloguePreview } from "../modules/catalogue/preview-context.server";
 import { cloudflareEnv } from "../modules/admin/context.server";
-import { variantsForProduct, purchaseBlockReason } from "../modules/commerce/catalog.server";
+import { variantsForProduct } from "../modules/commerce/catalog.server";
+import { purchaseBlockReason } from "../modules/commerce/availability";
 
 export function headers() {
   return htmlSecurityHeaders();
@@ -55,13 +56,12 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   if (!data) throw new Response(null, { status: 404 });
   const env = context.get(cloudflareEnv);
   const variants = env?.DB ? await variantsForProduct(env.DB, data.product.id) : [];
-  return { ...data, variants };
+  return { ...data, variants, blocked: purchaseBlockReason(variants[0] ?? null) };
 }
 
 export default function CatalogueProduct({ loaderData }: Route.ComponentProps) {
-  const { product, categories, gallery, related, variants } = loaderData;
+  const { product, categories, gallery, related, variants, blocked } = loaderData;
   const selected = variants[0];
-  const blocked = purchaseBlockReason(selected ?? null);
   const pack = packText(product.pack_unit, product.pack_milli);
   const path = productLink(product.path);
   const crumb = categories[0];
