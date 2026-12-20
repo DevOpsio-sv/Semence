@@ -38,14 +38,26 @@ const deliveryLabels: Record<string, string> = {
   speedy_address: "До адрес",
 };
 
+const orderStatusLabels: Record<string, string> = {
+  pending: "Очаква потвърждение",
+  confirmed: "Потвърдена",
+  cancelled: "Отказана",
+};
+
+const paymentStatusLabels: Record<string, string> = {
+  pending: "Очаква плащане",
+  paid: "Платена",
+  cancelled: "Отказано плащане",
+};
+
 export default function OrderDetail({ loaderData }: Route.ComponentProps) {
   const { order, items, shipment } = loaderData;
   const tracking = shipment?.tracking_number;
   return (
     <main className="container-shell section-block commerce-page">
       <h1>Поръчка {String(order.public_ref)}</h1>
-      <p>Статус на поръчката: {String(order.order_status)}</p>
-      <p>Плащане: {String(order.payment_status)}</p>
+      <p>Статус на поръчката: {orderStatusLabels[String(order.order_status)] ?? "В обработка"}</p>
+      <p>Плащане: {paymentStatusLabels[String(order.payment_status)] ?? "В обработка"}</p>
       <p>Доставка: {deliveryLabels[String(order.delivery_method)] ?? String(order.delivery_method)}</p>
       <p>Дестинация: {String(order.delivery_office_name || [order.delivery_site_name, order.delivery_street, order.delivery_street_no, order.delivery_address].filter(Boolean).join(", "))}</p>
       {tracking && (

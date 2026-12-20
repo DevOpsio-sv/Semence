@@ -10,6 +10,7 @@ import { cloudflareEnv } from "../modules/admin/context.server";
 import { attachCardAvailability, variantsForProduct } from "../modules/commerce/catalog.server";
 import { evaluatePurchase } from "../modules/commerce/availability";
 import { purchaseOptions } from "../modules/commerce/purchase-context.server";
+import "../styles/catalogue.css";
 
 export function headers() {
   return htmlSecurityHeaders();
@@ -96,18 +97,18 @@ export default function CatalogueProduct({ loaderData }: Route.ComponentProps) {
         <section aria-label="Снимки на продукта">
           <ProductGallery key={product.id} images={availableImages} />
           {!hasPackaging && (
-            <p className="catalogue-media-note">Оригиналната опаковка не е налична в източника.</p>
+            <p className="catalogue-media-note">Снимка на оригиналната опаковка не е налична.</p>
           )}
         </section>
         <section className="catalogue-product-copy" aria-labelledby="product-title">
-          <p className="eyebrow">Каталог</p>
+          <p className="eyebrow">{product.brand_names ?? "Каталог"}</p>
           <h1 id="product-title">{product.name}</h1>
           <p className="catalogue-detail-price">{priceText(price)}</p>
-          <p>Цената е от каталога. Плащането се изчислява на сървъра.</p>
+          <p>Цената е в евро. Доставката се изчислява при плащане.</p>
           <dl className="catalogue-specs">
             <div><dt>Опаковка</dt><dd>{pack ?? "Не е посочена"}</dd></div>
             <div><dt>Марка</dt><dd>{product.brand_names ?? "Не е посочена"}</dd></div>
-            {selected && <div><dt>SKU</dt><dd>{selected.sku}{selected.sku_origin === "source" ? " · вътрешен код от източника" : ""}</dd></div>}
+            {selected && <div><dt>Код</dt><dd>{selected.sku}</dd></div>}
             {product.crop && <div><dt>Култура или група</dt><dd>{product.crop}</dd></div>}
             {categories.length > 0 && <div><dt>Категории</dt><dd>
               <ul className="catalogue-category-links">
@@ -131,7 +132,6 @@ export default function CatalogueProduct({ loaderData }: Route.ComponentProps) {
                 <button className="btn-secondary" type="submit">Покажи варианта</button>
               </form>
             )}
-            <p className="purchase-price">{priceText(price)}</p>
             {selected && decision.purchasable ? (
               <Form method="post" action="/cart" className="add-to-cart">
                 <input type="hidden" name="intent" value="add" />

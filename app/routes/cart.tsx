@@ -55,7 +55,10 @@ export default function CartPage({ loaderData, actionData }: Route.ComponentProp
       {error && <p className="commerce-error" role="alert">{error}</p>}
       {cart.issues.map((issue) => <p key={issue} className="commerce-error" role="alert">{issue}</p>)}
       {!cart.lines.length ? (
-        <p>Количката е празна. <Link to="/shop">Към каталога</Link></p>
+        <div className="storefront-empty">
+          <p>Количката е празна.</p>
+          <p><Link className="btn-primary" to="/shop">Към каталога</Link></p>
+        </div>
       ) : (
         <>
           <ul className="cart-lines">

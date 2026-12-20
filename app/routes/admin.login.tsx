@@ -99,7 +99,8 @@ export async function action({ request, context }: Route.ActionArgs) {
     headers.append("Set-Cookie", session.cookie);
     headers.append("Set-Cookie", csrfCookie(request, "", true));
     return redirect(next, { headers });
-  } catch {
+  } catch (error) {
+    console.error("admin login failed", error);
     return redirect("/admin/login?error=1");
   }
 }

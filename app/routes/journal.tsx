@@ -1,7 +1,6 @@
 ﻿import { Link } from "react-router";
 import type { Route } from "./+types/journal";
-import { Icon } from "../components/Icon";
-import { JournalTopics, SectionHeading, StorefrontEmptyState } from "../components/StorefrontSections";
+import { SectionHeading, StorefrontEmptyState } from "../components/StorefrontSections";
 import { htmlSecurityHeaders } from "../lib/security";
 import { cloudflareEnv } from "../modules/admin/context.server";
 import { listPublishedPosts } from "../modules/content/content.server";
@@ -41,24 +40,16 @@ export default function Journal({ loaderData }: Route.ComponentProps) {
                 <h2><Link to={`/journal/${post.slug}`}>{post.title}</Link></h2>
                 <p>{post.excerpt}</p>
                 {post.published_at && <p className="muted"><time dateTime={post.published_at}>{post.published_at.slice(0, 10)}</time></p>}
-                <Link className="text-action" to={`/journal/${post.slug}`}>Прочети <Icon name="arrow" /></Link>
+                <Link className="text-action" to={`/journal/${post.slug}`}>Прочети</Link>
               </li>
             ))}
           </ul>
         ) : (
           <StorefrontEmptyState title="Все още няма публикувани статии">
-            <p>Работим по съдържанието. Междувременно можеш да разгледаш календара и каталога.</p>
+            <p>Междувременно можете да разгледате календара и каталога.</p>
+            <p><Link className="text-action" to="/calendar">Към градинския календар</Link></p>
           </StorefrontEmptyState>
         )}
-      </section>
-      {!posts.length && (
-        <section className="container-shell section-block" aria-labelledby="journal-topics-title">
-          <SectionHeading id="journal-topics-title" title="Теми в подготовка" lead="Примерни теми. Ще бъдат публикувани само след редакция." />
-          <JournalTopics />
-        </section>
-      )}
-      <section className="container-shell section-block">
-        <Link className="text-action onward-link" to="/calendar">Към градинския календар <Icon name="arrow" /></Link>
       </section>
     </main>
   );

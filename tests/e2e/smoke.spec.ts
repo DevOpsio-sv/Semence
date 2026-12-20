@@ -1,7 +1,7 @@
 ﻿import { test, expect } from "@playwright/test";
 
 const NOINDEX = "noindex, nofollow, noarchive";
-const homeTitle = "Семена за добра реколта.";
+const homeTitle = "Всяка градина започва със семенце.";
 
 test("home page SSR contains meaningful Bulgarian content and noindex header", async ({ request }) => {
   const res = await request.get("/");
@@ -10,11 +10,11 @@ test("home page SSR contains meaningful Bulgarian content and noindex header", a
   expect(res.headers()["cache-control"]).toContain("no-store");
 
   const html = await res.text();
-  expect(html).toMatch(/<h1[^>]*>Семена за добра <em>реколта\.<\/em><\/h1>/);
-  expect(html).toContain("Подбрани семена за зеленчуци, подправки и цветя");
+  expect(html).toMatch(/<h1[^>]*>Всяка градина започва със семенце\.<\/h1>/);
+  expect(html).toContain("Открийте семена за зеленчуци, ароматни подправки и красиви цветя.");
   expect(html).not.toMatch(/DEV магазин|Преглед на проекта|тестова доставка|Sandbox|prototype/i);
   expect(html).toContain('lang="bg-BG"');
-  expect(html).toContain("Избери по култура");
+  expect(html).toContain("Семена по култура");
   expect(html).toMatch(/href="\/shop\?category=domati"/);
   expect(html).toMatch(/<nav[^>]*aria-label="Основна навигация"/);
 });
@@ -70,7 +70,7 @@ test("navigation links function across core pages", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: homeTitle })).toBeVisible();
   await expect(page.getByRole("link", { name: "Градински календар", exact: true }).first()).toHaveAttribute("href", "/calendar");
-  await expect(page.getByRole("link", { name: "Разгледай каталога", exact: true })).toHaveAttribute("href", "/shop");
+  await expect(page.getByRole("link", { name: "Разгледайте семената", exact: true })).toHaveAttribute("href", "/shop");
 
   await page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Каталог" }).click();
   await expect(page).toHaveURL(/\/shop$/);

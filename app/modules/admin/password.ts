@@ -1,4 +1,6 @@
-const PBKDF2_ITERATIONS = 210_000;
+// Cloudflare Workers rejects Web Crypto PBKDF2 above 100,000 iterations.
+const PBKDF2_ITERATIONS = 100_000;
+const PBKDF2_MAX_ITERATIONS = 100_000;
 
 function bytes(value: string) {
   return new TextEncoder().encode(value);
@@ -47,7 +49,7 @@ export async function verifyPassword(password: string, stored: string) {
   const parts = stored.split("$");
   if (parts[0] === "pbkdf2" && parts[1] === "sha256" && parts[2] && parts[3] && parts[4]) {
     const iterations = Number(parts[2]);
-    if (!Number.isInteger(iterations) || iterations < 100_000) return false;
+    if (!Number.isInteger(iterations) || iterations < 100_000 || iterations > PBKDF2_MAX_ITERATIONS) return false;
     const digest = await pbkdf2(password, fromHex(parts[3]), iterations);
     return timingSafeEqual(digest, parts[4]);
   }

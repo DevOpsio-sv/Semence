@@ -86,6 +86,14 @@ export function ProductCards({ products }: { products: CatalogueCard[] }) {
                 )}
               </div>
             </Link>
+            {product.purchasable && product.sku ? (
+              <Form method="post" action="/cart" className="catalogue-card-buy">
+                <input type="hidden" name="intent" value="add" />
+                <input type="hidden" name="sku" value={product.sku} />
+                <input type="hidden" name="quantity" value="1" />
+                <button className="btn-primary" type="submit">Добави в количката</button>
+              </Form>
+            ) : null}
           </li>
         );
       })}
@@ -151,7 +159,7 @@ function SortToolbar({ data }: { data: BrowseData }) {
       <label htmlFor="catalogue-sort-select">Подреждане</label>
       <select id="catalogue-sort-select" name="sort" defaultValue={data.sort}
         onChange={(event) => event.currentTarget.form?.requestSubmit()}>
-        <option value="newest">По източник</option>
+        <option value="newest">По подразбиране</option>
         <option value="name">Име</option>
         <option value="price-up">Цена: от ниска</option>
         <option value="price-down">Цена: от висока</option>
@@ -177,7 +185,7 @@ export function CataloguePreview({ data }: { data: BrowseData }) {
             </ol>
           </nav>
           <h1>{heading}</h1>
-          <p>Семена за зеленчуци, подправки и цветя. Поръчка е възможна само при потвърдена складова наличност.</p>
+          <p>Семена за зеленчуци, подправки и цветя. Поръчка е възможна, когато наличността е потвърдена.</p>
         </div>
       </div>
       <div className="container-shell catalogue-content">

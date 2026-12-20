@@ -122,7 +122,7 @@ export function calculatePlanner(input: PlannerInput, crops: VerifiedCrop[]): Pl
     notes.push('Резултатите са ориентировъчни оценки за площ и количества. Това не е агрономическа гаранция за добив, покълване или успех.');
     const verified = crops.filter(c => c.plantSpacingMm && c.rowSpacingMm && c.sourceUrl && c.verifiedOn);
     if (verified.length === 0) {
-      notes.push('Няма потвърдени данни за разстояние/семена с източник и дата на проверка. Затова калкулаторът не дава препоръки за брой растения или пакети и не използва непроверени cultivation_candidate данни.');
+      notes.push('Няма потвърдени данни за разстояния и семена. Затова калкулаторът не дава препоръки за брой растения или пакети.');
       insufficientVerifiedData = true;
     } else {
       insufficientVerifiedData = false;
@@ -135,7 +135,7 @@ export function calculatePlanner(input: PlannerInput, crops: VerifiedCrop[]): Pl
         if (plants == null) unknowns.push('Не може да се изчисли брой растения.');
         if (c.seedsPerPack && plants != null) packs = Math.ceil(plants / c.seedsPerPack);
         else if (c.packUnit === 'piece' && c.packMilli && plants != null) packs = Math.ceil(plants / (c.packMilli / 1000));
-        else if (c.packUnit === 'g' || c.packUnit === 'kg') unknowns.push('Броят семена не се извежда от грамаж; нужен е проверен seeds_per_pack.');
+        else if (c.packUnit === 'g' || c.packUnit === 'kg') unknowns.push('Броят семена не се извежда от грамаж; нужно е проверено количество семена в пакет.');
         else unknowns.push('Липсва проверено количество семена в пакет.');
 
         let lineCostMinor: number | null = null;

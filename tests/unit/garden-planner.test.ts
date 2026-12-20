@@ -69,7 +69,7 @@ describe("garden planner", () => {
     const r = calculatePlanner({ ...base }, []);
     expect(r.insufficientVerifiedData).toBe(true);
     expect(r.lines).toEqual([]);
-    expect(r.notes.join(" ")).toMatch(/cultivation_candidate/);
+    expect(r.notes.join(" ")).toMatch(/не дава препоръки за брой растения или пакети/);
   });
 
   it("insufficient budget is shown and not hidden", () => {

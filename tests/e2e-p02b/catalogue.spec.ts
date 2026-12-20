@@ -193,7 +193,7 @@ test("product without source packaging shows the plant photograph and a missing-
   await card.click();
   await expect(page.locator("h1")).toContainText("Фасул Маркони");
   await expect(page.locator(".catalogue-gallery-main .catalogue-photo")).toHaveAttribute("data-role", "verified_cultivar");
-  await expect(page.locator(".catalogue-media-note")).toHaveText("Оригиналната опаковка не е налична в източника.");
+  await expect(page.locator(".catalogue-media-note")).toHaveText("Снимка на оригиналната опаковка не е налична.");
   await expect(page.locator(".catalogue-specs")).toContainText("Не е потвърдена");
 });
 

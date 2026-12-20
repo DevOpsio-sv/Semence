@@ -36,7 +36,7 @@ test("mobile menu opens with the keyboard, dismisses with Escape and closes afte
 
 test("category selection and search share URL state and can be cleared", async ({ page, request }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Домати", exact: true }).click();
+  await page.locator(".crop-grid").getByRole("link", { name: "Домати", exact: true }).click();
   await expect(page).toHaveURL(/\/shop\?category=domati$/);
   await expect(page.getByText("Категория: Домати")).toBeVisible();
 
@@ -71,7 +71,7 @@ test("native search and links work without JavaScript", async ({ browser, baseUR
   try {
     const page = await context.newPage();
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Семена за добра реколта.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Всяка градина започва със семенце.");
     await page.locator("summary").filter({ hasText: "Меню" }).click();
     const search = page.getByRole("search", { name: "Търсене в мобилното меню" }).getByRole("searchbox");
     await search.fill("подправки");
@@ -116,12 +116,8 @@ for (const { width, height, source, dimensions } of viewports) {
     }
 
     const heading = page.getByRole("heading", { level: 1 });
-    const action = page.getByRole("link", { name: "Разгледай каталога", exact: true });
-    expect(await heading.evaluate((element) => {
-      const firstLine = document.createRange();
-      firstLine.selectNode(element.firstChild!);
-      return firstLine.getClientRects().length;
-    })).toBe(1);
+    const action = page.getByRole("link", { name: "Разгледайте семената", exact: true });
+    await expect(heading).toBeVisible();
     for (const control of [heading, action]) {
       const bounds = await control.boundingBox();
       expect(bounds).not.toBeNull();

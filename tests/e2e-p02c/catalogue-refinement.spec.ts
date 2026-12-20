@@ -37,8 +37,8 @@ test("catalogue cards use 4:3 media areas and never show packaging as primary me
   });
   expect(geometry.ratio).toBeGreaterThan(1.30);
   expect(geometry.ratio).toBeLessThan(1.37);
-  expect(geometry.radius).toBeGreaterThanOrEqual(12);
-  expect(geometry.radius).toBeLessThanOrEqual(16);
+  expect(geometry.radius).toBeGreaterThanOrEqual(0);
+  expect(geometry.radius).toBeLessThanOrEqual(8);
 
   const roles = await cards.evaluateAll((items) => items.map((card) => ({
     role: (card.querySelector(".catalogue-photo") as HTMLElement).dataset.role,
@@ -92,7 +92,7 @@ test("product without source packaging keeps the plant photograph and states the
 
   await expect(page.locator("h1")).toHaveText("Фасул Маркони 40 гр.");
   await expect(page.locator(".catalogue-gallery-main .catalogue-photo")).toHaveAttribute("data-role", "verified_cultivar");
-  await expect(page.locator(".catalogue-media-note")).toHaveText("Оригиналната опаковка не е налична в източника.");
+  await expect(page.locator(".catalogue-media-note")).toHaveText("Снимка на оригиналната опаковка не е налична.");
   expect((await page.locator(".catalogue-detail-price").textContent())?.replace(/\u00a0/g, " ").trim()).toBe(cardPrice);
   const specs = page.locator(".catalogue-specs");
   await expect(specs).toContainText("Опаковка");
@@ -339,7 +339,7 @@ test("all 173 product pages SSR render verified photography or an honest fallbac
     } else {
       throw new Error(`Unknown media role on ${path}: ${String(role)}`);
     }
-    if (layout.slice(0, 9000).includes("Оригиналната опаковка не е налична в източника.")) missingPackagingNotes += 1;
+    if (layout.slice(0, 9000).includes("Снимка на оригиналната опаковка не е налична.")) missingPackagingNotes += 1;
     expect(layout, path).not.toContain("Илюстративна снимка");
   }
   expect(verified).toBe(173);

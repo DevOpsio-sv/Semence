@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link, useLocation, useRouteLoaderData, useSearchParams } from "react-router";
-import { shopUrl, vegetables } from "../lib/storefront";
+import { cropCategories, shopUrl, vegetables } from "../lib/storefront";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { SeedSearch } from "./SeedSearch";
@@ -24,6 +24,25 @@ function Navigation() {
       <ul>
         {navigation.map(({ to, label }) => (
           <li key={to}><Link to={to} aria-current={current === to ? "page" : undefined}>{label}</Link></li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function CategoryNav({ compact = false }: { compact?: boolean }) {
+  const [params] = useSearchParams();
+  const { pathname } = useLocation();
+  const current = pathname === "/shop" ? params.get("category") : null;
+  return (
+    <nav className={compact ? "mobile-category-nav" : "category-bar"} aria-label="Категории семена">
+      <ul className={compact ? undefined : "container-shell"}>
+        <li><Link to="/shop" aria-current={pathname === "/shop" && !current ? "page" : undefined}>Всички семена</Link></li>
+        <li><Link to={shopUrl(vegetables.slug)} aria-current={current === vegetables.slug ? "page" : undefined}>{vegetables.label}</Link></li>
+        {cropCategories.map(({ slug, label }) => (
+          <li key={slug}>
+            <Link to={shopUrl(slug)} aria-current={current === slug ? "page" : undefined}>{label}</Link>
+          </li>
         ))}
       </ul>
     </nav>
@@ -57,6 +76,7 @@ function MobileMenu() {
       <div className="mobile-menu-panel">
         <SeedSearch label="Търсене в мобилното меню" />
         <Navigation />
+        <CategoryNav compact />
       </div>
     </details>
   );
@@ -70,13 +90,16 @@ export function SiteHeader() {
       <div className="container-shell header-inner">
         <Logo />
         <div className="desktop-nav"><Navigation /></div>
-        <div className="desktop-search"><SeedSearch label="Търсене в основната навигация" /></div>
-        <Link className="cart-link" to="/cart" aria-label={`Количка, ${cartCount} артикула`}>
-          <Icon name="cart" />
-          <span>{cartCount}</span>
-        </Link>
+        <div className="header-tools">
+          <div className="desktop-search"><SeedSearch label="Търсене в основната навигация" /></div>
+          <Link className="cart-link" to="/cart" aria-label={`Количка, ${cartCount} артикула`}>
+            <Icon name="cart" />
+            <span>{cartCount}</span>
+          </Link>
+        </div>
         <MobileMenu />
       </div>
+      <CategoryNav />
     </header>
   );
 }

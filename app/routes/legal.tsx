@@ -27,19 +27,21 @@ export async function loader({ params, context }: Route.LoaderArgs) {
     }>()
     : null;
   return {
-    page: page ?? { slug, title: titles[slug], body: "Съдържанието очаква одобрение.", publication_status: "draft", approval_status: "needs_legal_approval" },
+    page: page ?? { slug, title: titles[slug], body: "", publication_status: "draft", approval_status: "needs_legal_approval" },
   };
 }
 
 export default function LegalPage({ loaderData }: Route.ComponentProps) {
   const { page } = loaderData;
   return (
-    <main className="container-shell section-block">
+    <main className="container-shell legal-page">
       <h1>{page.title}</h1>
       {page.publication_status !== "published" ? (
         <p className="commerce-note" role="status">Тази страница все още не е публикувана.</p>
       ) : (
-        <p>{page.body}</p>
+        <div className="legal-copy">
+          {page.body.split(/\n\s*\n/).map((para, index) => <p key={index}>{para}</p>)}
+        </div>
       )}
     </main>
   );

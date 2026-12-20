@@ -22,7 +22,7 @@ describe("admin authentication helpers", () => {
 
   it("hashes bootstrap passwords with the application PBKDF2 mechanism", async () => {
     const stored = await passwordHash("correct horse battery");
-    expect(stored.startsWith("pbkdf2$sha256$210000$")).toBe(true);
+    expect(stored.startsWith("pbkdf2$sha256$100000$")).toBe(true);
     expect(await verifyPassword("correct horse battery", stored)).toBe(true);
   });
 

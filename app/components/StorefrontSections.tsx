@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { cropCategories, shopUrl } from "../lib/storefront";
-import { Icon } from "./Icon";
 
 export function SectionHeading({ id, title, lead }: { id: string; title: string; lead: string }) {
   return (
@@ -34,30 +33,8 @@ export function CategoryGrid({ category, query, counts = {} }: {
 export function StorefrontEmptyState({ children, title }: { children: ReactNode; title: string }) {
   return (
     <div className="storefront-empty">
-      <span className="seed-icon"><Icon name="sprout" /></span>
-      <div>
-        <h2>{title}</h2>
-        {children}
-      </div>
+      <h2>{title}</h2>
+      {children}
     </div>
-  );
-}
-
-const journalTopics = [
-  { title: "Първи стъпки с разсада", image: "potting.webp", width: 508, height: 508 },
-  { title: "Градина на балкона", image: "balcony.webp", width: 508, height: 508 },
-  { title: "От семенце до растение", image: "seedling.webp", width: 1000, height: 667 },
-];
-
-export function JournalTopics() {
-  return (
-    <ul className="topic-grid">
-      {journalTopics.map(({ title, image, width, height }) => (
-        <li className="topic" key={image}>
-          <img src={`/semence-media/${image}`} alt="" width={width} height={height} loading="lazy" />
-          <h3>{title}</h3>
-        </li>
-      ))}
-    </ul>
   );
 }

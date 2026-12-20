@@ -49,6 +49,7 @@ export async function attachCardAvailability<T extends { id: string }>(
     const chosen = ranked.find((item) => item.decision.purchasable) ?? ranked[0];
     return {
       ...product,
+      sku: chosen?.variant.sku,
       availability_label: chosen?.decision.label ?? "Не е наличен",
       purchasable: Boolean(chosen?.decision.purchasable),
     };

@@ -33,22 +33,21 @@ export function meta({ loaderData }: Route.MetaArgs) {
 export default function JournalArticle({ loaderData }: Route.ComponentProps) {
   const { post } = loaderData;
   return (
-    <main>
+    <main className="article-page">
       <div className="page-intro">
         <div className="container-shell">
           <Link className="back-link" to="/journal">Градински дневник</Link>
           <p className="eyebrow">{post.topic}</p>
           <h1>{post.title}</h1>
           <p>{post.excerpt}</p>
-          {post.published_at && <p className="muted"><time dateTime={post.published_at}>Публикувано: {post.published_at.slice(0,10)}</time></p>}
+          {post.published_at && <p className="muted"><time dateTime={post.published_at}>Публикувано: {post.published_at.slice(0, 10)}</time></p>}
         </div>
       </div>
       <section className="container-shell section-block">
-        <article className="prose" style={{maxWidth:760}}>
+        <article className="prose">
           {post.body.split(/\n\s*\n/).map((para, i) => <p key={i}>{para}</p>)}
         </article>
       </section>
     </main>
   );
 }
-

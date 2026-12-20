@@ -7,21 +7,32 @@ export function SiteFooter() {
       <div className="container-shell footer-inner">
         <div>
           <Logo />
-          <p className="footer-text">Семена, знания и спокойна градина.</p>
+          <p className="footer-text">Семена за зеленчуци, подправки и цветя.</p>
         </div>
-        <nav className="footer-nav" aria-label="Връзки във футъра">
+        <nav className="footer-col" aria-label="Магазин">
+          <h2>Магазин</h2>
           <ul>
             <li><Link to="/shop">Каталог</Link></li>
-            <li><Link to="/calendar">Градински календар</Link></li>
-            <li><Link to="/journal">Дневник</Link></li>
-            <li><Link to="/garden-planner">Градински планер</Link></li>
             <li><Link to="/cart">Количка</Link></li>
-            <li><Link to="/info/contact">Контакт</Link></li>
             <li><Link to="/info/delivery-payment">Доставка и плащане</Link></li>
+            <li><Link to="/info/returns">Връщане и рекламации</Link></li>
+          </ul>
+        </nav>
+        <nav className="footer-col" aria-label="Градина">
+          <h2>Градина</h2>
+          <ul>
+            <li><Link to="/calendar">Градински календар</Link></li>
+            <li><Link to="/garden-planner">Градински планер</Link></li>
+            <li><Link to="/journal">Дневник</Link></li>
+          </ul>
+        </nav>
+        <nav className="footer-col footer-nav" aria-label="Връзки във футъра">
+          <h2>Информация</h2>
+          <ul>
+            <li><Link to="/info/contact">Контакт</Link></li>
             <li><Link to="/info/terms">Общи условия</Link></li>
             <li><Link to="/info/privacy">Поверителност</Link></li>
             <li><Link to="/info/cookies">Бисквитки</Link></li>
-            <li><Link to="/info/returns">Връщане и рекламации</Link></li>
             <li><Link to="/info/merchant">Данни за търговеца</Link></li>
           </ul>
         </nav>

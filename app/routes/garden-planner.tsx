@@ -111,7 +111,7 @@ export default function GardenPlanner({ loaderData }: Route.ComponentProps) {
             <label>Бюджет (EUR)<input name="budgetEur" inputMode="decimal" defaultValue={input.budgetEur} placeholder="напр. 20" /></label>
           </div>
           {err(errors,'pathPercent')}{err(errors,'environment')}{err(errors,'season')}{err(errors,'light')}{err(errors,'goal')}{err(errors,'experience')}{err(errors,'budgetEur')}
-          <p className="muted">Изчислението е детерминистично: същите входни данни и същите проверени данни дават същия резултат.</p>
+          <p className="muted">При същите въведени данни и същите проверени данни резултатът остава същият.</p>
           <button className="btn-primary" type="submit">Изчисли</button>
         </Form>
       </section>
@@ -120,9 +120,9 @@ export default function GardenPlanner({ loaderData }: Route.ComponentProps) {
         <section className="section-block" aria-labelledby="planner-result-title">
           <h2 id="planner-result-title">Резултат</h2>
           {!result.ok ? (
-            <div className="card"><p role="alert">Моля, коригирай отбелязаните полета.</p></div>
+            <div className="planner-result"><p role="alert">Моля, коригирайте отбелязаните полета.</p></div>
           ) : (
-            <div className="card">
+            <div className="planner-result">
               <dl className="planner-stats">
                 <div><dt>Брутна площ</dt><dd>{result.grossAreaM2} m²</dd></div>
                 <div><dt>Пътеки/достъп</dt><dd>{result.pathPercent}%</dd></div>
@@ -137,7 +137,7 @@ export default function GardenPlanner({ loaderData }: Route.ComponentProps) {
                 <div className="empty-state">
                   <p className="status-pill">Недостатъчни проверени данни</p>
                   <h3>Няма проверени данни за разстояния и семена</h3>
-                  <p>За този каталог все още няма записи в <code>catalogue_cultivation_profiles</code> с проверен източник и дата. Непроверените <code>cultivation_candidate</code> данни не се използват за изчисления. Площта и бюджетната структура са изчислени, но брой растения/пакети не се гадаят.</p>
+                  <p>За този каталог все още няма проверени данни за разстояния и семена. Площта и бюджетът са изчислени, но брой растения и пакети не се посочват без потвърдени данни.</p>
                 </div>
               )}
               {result.lines.length > 0 && (

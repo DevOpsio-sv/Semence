@@ -9,6 +9,7 @@ export type CatalogueProduct = {
 };
 export type CatalogueCard = CatalogueProduct & {
   image?: MediaImage;
+  sku?: string;
   availability_label?: string;
   purchasable?: boolean;
 };
