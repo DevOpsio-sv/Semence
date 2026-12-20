@@ -32,9 +32,9 @@ export function SpeedyOfficeLocator({
         className="speedy-locator-frame"
         src={speedyOfficeLocatorSrc(officeType)}
         loading="lazy"
+        allow="geolocation"
         referrerPolicy="no-referrer-when-downgrade"
       />
-      <input type="hidden" name="office_id" value={selectedOfficeId} />
       {selectedOfficeId ? (
         <p role="status">Избран {officeType === "APT" ? "автомат" : "офис"}: {selectedOfficeName || selectedOfficeId}</p>
       ) : (

@@ -7,6 +7,7 @@ import {
   calculateShipment,
   destinationServices,
   findSites,
+  findStreets,
   pickCalculation,
   speedyConfig,
   validateAddress,
@@ -30,6 +31,7 @@ export type CheckoutInput = {
   address?: string;
   postcode?: string;
   street?: string;
+  streetId?: string;
   streetNo?: string;
   paymentMethod: PaymentMethod;
   invoiceRequested: boolean;
@@ -78,7 +80,7 @@ export async function quoteDelivery(
   db: D1Database,
   env: Env,
   cart: CartView,
-  input: Pick<CheckoutInput, "deliveryMethod" | "officeId" | "siteId" | "siteName" | "address" | "postcode" | "street" | "streetNo" | "paymentMethod">,
+  input: Pick<CheckoutInput, "deliveryMethod" | "officeId" | "siteId" | "siteName" | "address" | "postcode" | "street" | "streetId" | "streetNo" | "paymentMethod">,
   testAdapters: boolean,
 ): Promise<DeliveryQuote> {
   const settings = await getSettings(db);
@@ -114,11 +116,21 @@ export async function quoteDelivery(
       siteId = String(match.id);
       siteName = match.name;
     }
+    let streetId = input.streetId ?? null;
+    let streetName = input.street ?? null;
+    if (!streetId && streetName && siteId) {
+      const streets = (await findStreets(speedy, Number(siteId), streetName.trim())).streets ?? [];
+      const match = streets.find((street) => street.name.toLocaleLowerCase("bg-BG") === streetName!.trim().toLocaleLowerCase("bg-BG")) ?? streets[0];
+      if (match) {
+        streetId = String(match.id);
+        streetName = match.name;
+      }
+    }
     const address = {
       countryId: 100,
       siteId: Number(siteId),
       postCode: input.postcode,
-      streetName: input.street,
+      ...(streetId ? { streetId: Number(streetId) } : { streetName }),
       streetNo: input.streetNo,
       addressNote: input.address,
     };

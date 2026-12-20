@@ -21,6 +21,7 @@ export function parseOfficeLocatorMessage(data: unknown): number | null {
   if (typeof data === "string" && /^\d{1,10}$/.test(data.trim())) return Number(data.trim());
   if (data && typeof data === "object") {
     const record = data as Record<string, unknown>;
+    if (record.type === "siteSelected") return null;
     return parseOfficeLocatorMessage(record.id ?? record.officeId ?? record.officeID);
   }
   return null;

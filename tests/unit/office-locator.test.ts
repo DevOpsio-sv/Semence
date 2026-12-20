@@ -14,6 +14,7 @@ describe("Speedy office locator widget contract", () => {
     expect(parseOfficeLocatorMessage("77")).toBe(77);
     expect(parseOfficeLocatorMessage({ id: 22 })).toBe(22);
     expect(parseOfficeLocatorMessage({ officeId: "9" })).toBe(9);
+    expect(parseOfficeLocatorMessage({ type: "siteSelected", siteName: "SOFIA" })).toBeNull();
     expect(parseOfficeLocatorMessage("office")).toBeNull();
   });
 });

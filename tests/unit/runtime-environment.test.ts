@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  adminAuthEnabled, cataloguePreviewEnabled, devUnknownStockPurchasable, isLoopbackHost, isRemoteDevRequest,
+  adminAuthEnabled, cataloguePreviewEnabled, devUnknownStockPurchasable, isLoopbackHost, isRemoteDevRequest, testAdaptersEnabled,
 } from "../../app/modules/runtime/environment.server";
 import { catalogueMediaKey } from "../../app/modules/catalogue/media-route.server";
 import { passwordHash, verifyPassword } from "../../app/modules/admin/auth.server";
@@ -40,6 +40,14 @@ describe("runtime environment", () => {
     expect(devUnknownStockPurchasable(flagged, new URL("http://127.0.0.1:4173/shop"))).toBe(true);
     expect(devUnknownStockPurchasable({ ...flagged, SEMENCE_RUNTIME: "production" } as Env, remote)).toBe(false);
     expect(devUnknownStockPurchasable(env, remote)).toBe(false);
+  });
+
+  it("keeps isolated test adapters on loopback and never in production", () => {
+    const flagged = { ...env, COMMERCE_TEST_ADAPTERS: "true" } as Env;
+    expect(testAdaptersEnabled(flagged, new URL("http://127.0.0.1:4173/checkout"))).toBe(true);
+    expect(testAdaptersEnabled(flagged, new URL("https://semence.vasileva-silvena.workers.dev/checkout"))).toBe(false);
+    expect(testAdaptersEnabled({ ...flagged, SEMENCE_RUNTIME: "production" } as Env, new URL("http://127.0.0.1:4173/checkout"))).toBe(false);
+    expect(testAdaptersEnabled(env, new URL("http://127.0.0.1:4173/checkout"))).toBe(false);
   });
 
   it("accepts only deterministic catalogue media keys", () => {

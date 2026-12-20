@@ -2,6 +2,7 @@ const BASE = "https://api.speedy.bg/v1";
 const TIMEOUT_MS = 12_000;
 const SAFE_RETRY_PATHS = new Set([
   "/location/site",
+  "/location/street",
   "/location/office",
   "/services/destination",
   "/calculate",
@@ -22,6 +23,7 @@ export type SpeedyOffice = {
 };
 
 export type SpeedySite = { id: number; name: string; postCode?: string; type?: string };
+export type SpeedyStreet = { id: number; name: string; type?: string; siteId?: number };
 
 export class SpeedyError extends Error {
   constructor(message: string, readonly status?: number, readonly context?: string) {
@@ -98,6 +100,10 @@ async function speedyJson<T>(config: SpeedyConfig, path: string, extra: Record<s
 
 export async function findSites(config: SpeedyConfig, name: string) {
   return speedyJson<{ sites?: SpeedySite[] }>(config, "/location/site", { countryId: 100, name });
+}
+
+export async function findStreets(config: SpeedyConfig, siteId: number, name: string) {
+  return speedyJson<{ streets?: SpeedyStreet[] }>(config, "/location/street", { siteId, name });
 }
 
 export async function getOffice(config: SpeedyConfig, officeId: number) {

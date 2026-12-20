@@ -67,18 +67,19 @@ export async function createOrderShipment(db: D1Database, env: Env, orderId: str
     throw new Error("Липсват услуга или тегло за създаване на товарителница.");
   }
 
+  const inFlight = await db.prepare(`
+    SELECT id FROM shipment_operations
+    WHERE order_id = ? AND kind = 'create' AND status = 'started'
+    ORDER BY created_at DESC LIMIT 1
+  `).bind(orderId).first<{ id: string }>();
+  if (inFlight) throw new Error("Товарителницата вече се създава.");
+
   const operationId = crypto.randomUUID();
-  const requestId = `create:${orderId}`;
-  try {
-    await db.prepare(`
-      INSERT INTO shipment_operations (id, order_id, kind, request_id, status)
-      VALUES (?, ?, 'create', ?, 'started')
-    `).bind(operationId, orderId, requestId).run();
-  } catch {
-    const raced = await db.prepare("SELECT * FROM shipments WHERE order_id = ?").bind(orderId).first();
-    if (raced) return raced;
-    throw new Error("Товарителницата вече се създава.");
-  }
+  const requestId = `create:${orderId}:${operationId}`;
+  await db.prepare(`
+    INSERT INTO shipment_operations (id, order_id, kind, request_id, status)
+    VALUES (?, ?, 'create', ?, 'started')
+  `).bind(operationId, orderId, requestId).run();
 
   const shipmentRowId = existing?.id ?? crypto.randomUUID();
   if (!existing) {

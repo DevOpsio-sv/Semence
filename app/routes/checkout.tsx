@@ -11,7 +11,7 @@ import { createOrder, paymentMethods, quoteDelivery } from "../modules/commerce/
 import type { DeliveryMethod, PaymentMethod } from "../modules/commerce/orders.server";
 import { purchaseOptions } from "../modules/commerce/purchase-context.server";
 import { getSettings } from "../modules/commerce/settings.server";
-import { findSites, speedyConfig } from "../modules/delivery/speedy.server";
+import { findSites, findStreets, speedyConfig } from "../modules/delivery/speedy.server";
 import { resolveOfficeSelection } from "../modules/delivery/shipments.server";
 import { SpeedyOfficeLocator } from "../components/SpeedyOfficeLocator";
 
@@ -34,11 +34,6 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const testAdapters = testAdaptersEnabled(env, url);
   const methods = paymentMethods(env, settings, testAdapters);
   const speedy = speedyConfig(env);
-  const siteQuery = (url.searchParams.get("site") || "").trim();
-  let sites: { id: number; name: string }[] = [];
-  if (speedy && siteQuery) {
-    try { sites = (await findSites(speedy, siteQuery)).sites ?? []; } catch { sites = []; }
-  }
   let requestId = await checkoutCookie(request).parse(request.headers.get("Cookie"));
   const headers = new Headers();
   if (cartRef.setCookie) headers.append("Set-Cookie", cartRef.setCookie);
@@ -47,7 +42,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     headers.append("Set-Cookie", await checkoutCookie(request).serialize(requestId));
   }
   return data({
-    cart, methods, sites, siteQuery, requestId,
+    cart, methods, requestId,
     deliveryReady: Boolean(speedy) || testAdapters,
   }, { headers });
 }
@@ -70,6 +65,30 @@ export async function action({ request, context }: Route.ActionArgs) {
       const office = await resolveOfficeSelection(env, Number(form.get("office_id")), deliveryMethod === "speedy_locker" ? "APT" : "OFFICE");
       return data({ office: { id: String(office.id), name: office.name, address: office.address?.fullAddressString ?? "" } });
     }
+    if (intent === "site") {
+      const speedy = speedyConfig(env);
+      if (!speedy) throw new Error("Доставката със Speedy временно не е налична.");
+      const name = String(form.get("site_name") || "").trim();
+      if (name.length < 2) throw new Error("Въведи поне два символа за населено място.");
+      const sites = ((await findSites(speedy, name)).sites ?? []).slice(0, 20).map((site) => ({
+        id: String(site.id), name: site.name, postCode: site.postCode ?? "",
+      }));
+      if (!sites.length) throw new Error("Населеното място не е намерено в Speedy.");
+      return data({ sites });
+    }
+    if (intent === "street") {
+      const speedy = speedyConfig(env);
+      if (!speedy) throw new Error("Доставката със Speedy временно не е налична.");
+      const siteId = Number(form.get("site_id"));
+      const name = String(form.get("street") || "").trim();
+      if (!Number.isInteger(siteId) || siteId < 1) throw new Error("Първо избери населено място.");
+      if (name.length < 2) throw new Error("Въведи поне два символа за улица.");
+      const streets = ((await findStreets(speedy, siteId, name)).streets ?? []).slice(0, 20).map((street) => ({
+        id: String(street.id), name: street.name, type: street.type ?? "",
+      }));
+      if (!streets.length) throw new Error("Улицата не е намерена в Speedy.");
+      return data({ streets });
+    }
     if (intent === "quote") {
       const cart = await loadCart(env.DB, cartRef.id, purchaseOptions(env, request));
       const quote = await quoteDelivery(env.DB, env, cart, {
@@ -80,6 +99,7 @@ export async function action({ request, context }: Route.ActionArgs) {
         address: String(form.get("address") || "") || undefined,
         postcode: String(form.get("postcode") || "") || undefined,
         street: String(form.get("street") || "") || undefined,
+        streetId: String(form.get("street_id") || "") || undefined,
         streetNo: String(form.get("street_no") || "") || undefined,
         paymentMethod,
       }, testAdaptersEnabled(env, url));
@@ -97,6 +117,7 @@ export async function action({ request, context }: Route.ActionArgs) {
       address: String(form.get("address") || "") || undefined,
       postcode: String(form.get("postcode") || "") || undefined,
       street: String(form.get("street") || "") || undefined,
+      streetId: String(form.get("street_id") || "") || undefined,
       streetNo: String(form.get("street_no") || "") || undefined,
       paymentMethod,
       invoiceRequested: form.get("invoice") === "1",
@@ -120,15 +141,25 @@ export async function action({ request, context }: Route.ActionArgs) {
 }
 
 export default function CheckoutPage({ loaderData, actionData }: Route.ComponentProps) {
-  const { cart, methods, sites, siteQuery, requestId, deliveryReady } = loaderData;
+  const { cart, methods, requestId, deliveryReady } = loaderData;
   const officeFetcher = useFetcher<typeof action>();
+  const siteFetcher = useFetcher<typeof action>();
+  const streetFetcher = useFetcher<typeof action>();
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>("speedy_office");
   const [officeId, setOfficeId] = useState("");
   const [officeName, setOfficeName] = useState("");
+  const [siteName, setSiteName] = useState("");
+  const [siteId, setSiteId] = useState("");
+  const [street, setStreet] = useState("");
+  const [streetId, setStreetId] = useState("");
   const quote = actionData && "quote" in actionData ? actionData : null;
   const office = officeFetcher.data && "office" in officeFetcher.data ? officeFetcher.data.office : null;
+  const sites = siteFetcher.data && "sites" in siteFetcher.data ? siteFetcher.data.sites : [];
+  const streets = streetFetcher.data && "streets" in streetFetcher.data ? streetFetcher.data.streets : [];
   const error = (actionData && "error" in actionData && actionData.error)
     || (officeFetcher.data && "error" in officeFetcher.data && officeFetcher.data.error)
+    || (siteFetcher.data && "error" in siteFetcher.data && siteFetcher.data.error)
+    || (streetFetcher.data && "error" in streetFetcher.data && streetFetcher.data.error)
     || null;
 
   useEffect(() => {
@@ -149,6 +180,8 @@ export default function CheckoutPage({ loaderData, actionData }: Route.Component
           <input type="hidden" name="request_id" value={requestId} />
           <input type="hidden" name="office_id" value={officeId} />
           <input type="hidden" name="office_name" value={officeName} />
+          <input type="hidden" name="site_id" value={siteId} />
+          <input type="hidden" name="street_id" value={streetId} />
           {quote && <input type="hidden" name="accepted_delivery_minor" value={quote.quote.amountMinor} />}
           <fieldset>
             <legend>Данни за клиента</legend>
@@ -177,14 +210,47 @@ export default function CheckoutPage({ loaderData, actionData }: Route.Component
             )}
             {deliveryMethod === "speedy_address" && (
               <>
-                <label>Населено място<input name="site_name" defaultValue={siteQuery} /></label>
-                <p><a href={`/checkout?site=${encodeURIComponent(siteQuery || "София")}`}>Търси населено място</a></p>
+                <label>Населено място
+                  <input name="site_name" value={siteName} onChange={(event) => { setSiteName(event.target.value); setSiteId(""); setStreetId(""); }} autoComplete="address-level2" />
+                </label>
+                <p>
+                  <button className="btn-secondary" type="button" onClick={() => siteFetcher.submit({ intent: "site", request_id: requestId, site_name: siteName }, { method: "post" })}>
+                    Търси населено място
+                  </button>
+                </p>
                 {!!sites.length && (
                   <label>Избрано място
-                    <select name="site_id">{sites.map((site) => <option key={site.id} value={site.id}>{site.name}</option>)}</select>
+                    <select value={siteId} onChange={(event) => {
+                      const selected = sites.find((site) => site.id === event.target.value);
+                      setSiteId(event.target.value);
+                      if (selected) setSiteName(selected.name);
+                      setStreetId("");
+                    }}>
+                      <option value="">Избери</option>
+                      {sites.map((site) => <option key={site.id} value={site.id}>{site.name}{site.postCode ? ` · ${site.postCode}` : ""}</option>)}
+                    </select>
                   </label>
                 )}
-                <label>Улица<input name="street" autoComplete="address-line1" /></label>
+                <label>Улица
+                  <input name="street" value={street} onChange={(event) => { setStreet(event.target.value); setStreetId(""); }} autoComplete="address-line1" />
+                </label>
+                <p>
+                  <button className="btn-secondary" type="button" onClick={() => streetFetcher.submit({ intent: "street", request_id: requestId, site_id: siteId, street }, { method: "post" })}>
+                    Търси улица
+                  </button>
+                </p>
+                {!!streets.length && (
+                  <label>Избрана улица
+                    <select value={streetId} onChange={(event) => {
+                      const selected = streets.find((item) => item.id === event.target.value);
+                      setStreetId(event.target.value);
+                      if (selected) setStreet(selected.name);
+                    }}>
+                      <option value="">Избери</option>
+                      {streets.map((item) => <option key={item.id} value={item.id}>{item.type ? `${item.type} ${item.name}` : item.name}</option>)}
+                    </select>
+                  </label>
+                )}
                 <label>Номер<input name="street_no" /></label>
                 <label>Пощенски код<input name="postcode" autoComplete="postal-code" /></label>
                 <label>Уточнение<input name="address" autoComplete="address-line2" /></label>

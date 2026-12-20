@@ -6,7 +6,7 @@ export const SECURITY_HEADERS: Record<string, string> = {
   "Pragma": "no-cache",
   "Referrer-Policy": "same-origin",
   "X-Content-Type-Options": "nosniff",
-  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(self \"https://services.speedy.bg\")",
 };
 
 export function withSecurityHeaders(init?: HeadersInit): Headers {
