@@ -13,6 +13,7 @@ export default tseslint.config(
       "test-results/**",
       "worker-configuration.d.ts",
       "scripts/p02c-*.mjs",
+      "scripts/_after.mjs",
     ],
   },
   js.configs.recommended,

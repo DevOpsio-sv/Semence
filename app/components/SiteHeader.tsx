@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Link, useLocation, useSearchParams } from "react-router";
+import { Link, useLocation, useRouteLoaderData, useSearchParams } from "react-router";
 import { shopUrl, vegetables } from "../lib/storefront";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
@@ -63,13 +63,19 @@ function MobileMenu() {
 }
 
 export function SiteHeader() {
+  const root = useRouteLoaderData("root") as { cartCount?: number; commerce?: boolean } | undefined;
+  const cartCount = root?.cartCount ?? 0;
   return (
     <header className="site-header">
-      <p className="site-notice">Преглед на проекта · Онлайн поръчките още не са активни</p>
+      <p className="site-notice">{root?.commerce ? "DEV магазин · Чернови продукти са видими само в тази среда" : "Преглед на проекта · Онлайн поръчките още не са активни"}</p>
       <div className="container-shell header-inner">
         <Logo />
         <div className="desktop-nav"><Navigation /></div>
         <div className="desktop-search"><SeedSearch label="Търсене в основната навигация" /></div>
+        <Link className="cart-link" to="/cart" aria-label={`Количка, ${cartCount} артикула`}>
+          <Icon name="cart" />
+          <span>{cartCount}</span>
+        </Link>
         <MobileMenu />
       </div>
     </header>

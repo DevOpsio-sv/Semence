@@ -17,13 +17,17 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     db.prepare("SELECT COUNT(*) as c FROM catalogue_variants v WHERE NOT EXISTS (SELECT 1 FROM inventory_movements m WHERE m.sku=v.sku)"),
     db.prepare("SELECT COUNT(*) as c FROM inventory_balances WHERE available_units <= 5"),
     db.prepare("SELECT COUNT(*) as c FROM catalogue_products p WHERE p.description IS NULL OR trim(p.description)=''"),
+    db.prepare("SELECT COUNT(*) as c FROM orders"),
+    db.prepare("SELECT COUNT(*) as c FROM orders WHERE order_status IN ('pending_confirmation','confirmed','processing')"),
+    db.prepare("SELECT COUNT(*) as c FROM orders WHERE payment_status='paid' AND shipment_status='unshipped'"),
+    db.prepare("SELECT COALESCE(SUM(total_minor),0) as c FROM orders WHERE payment_status='paid'"),
   ]);
   const n = (i:number)=> Number((stats[i].results?.[0] as {c?:number}|undefined)?.c ?? 0);
   type AuditRow={id:number;action:string;entity_type:string;entity_id:string|null;summary:string;created_at:string;actor_email:string|null};
   const recent = await db.prepare("SELECT id, action, entity_type, entity_id, summary, created_at, actor_email FROM admin_audit_log ORDER BY id DESC LIMIT 10").all<AuditRow>();
   const body = `
   <h1>Табло</h1>
-  <p class="muted">Реални данни от локалния каталог. Няма фабрикувани продажби, поръчки или приходи.</p>
+  <p class="muted">Реални данни от базата. Приходите включват само поръчки с потвърдено плащане.</p>
   <div class="stats">
     <div class="card stat"><span class="muted">Всички продукти</span><strong>${n(0)}</strong></div>
     <div class="card stat"><span class="muted">Чернови</span><strong>${n(1)}</strong></div>
@@ -35,12 +39,17 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     <div class="card stat"><span class="muted">Ниска наличност (<=5)</span><strong>${n(8)}</strong></div>
     <div class="card stat"><span class="muted">Без описание</span><strong>${n(9)}</strong></div>
     <div class="card stat"><span class="muted">Оригинални пакетажи</span><strong>${n(4)}</strong></div>
+    <div class="card stat"><span class="muted">Поръчки</span><strong>${n(10)}</strong></div>
+    <div class="card stat"><span class="muted">Чакащи поръчки</span><strong>${n(11)}</strong></div>
+    <div class="card stat"><span class="muted">За изпращане</span><strong>${n(12)}</strong></div>
+    <div class="card stat"><span class="muted">Приход (платени)</span><strong>${(n(13)/100).toFixed(2)} €</strong></div>
   </div>
   <div class="grid">
     <div class="card"><h2>Бързи действия</h2>
       <p><a class="btn" href="/admin/products">Управление на продукти</a></p>
       <p><a class="btn secondary" href="/admin/inventory">Наличности</a></p>
-      <p class="muted">Бъдещи модули: поръчки, съдържание, календар, планировчик (само навигация/подготовка).</p>
+      <p><a class="btn secondary" href="/admin/orders">Поръчки</a></p>
+      <p><a class="btn secondary" href="/admin/settings">Настройки</a></p>
     </div>
     <div class="card"><h2>Внимание</h2>
       <ul>

@@ -19,10 +19,28 @@ export function cataloguePreviewEnabled(env: Env | undefined, url: URL, options:
   if (options.viteDev && options.viteMode === "catalogue-preview" && isLoopbackHost(url.hostname)) {
     return true;
   }
+  if (env && isLoopbackHost(url.hostname) && env.CATALOGUE_LOCAL_ENABLED === "true") {
+    return true;
+  }
   return Boolean(env && isRemoteDevRequest(env, url) && env.CATALOGUE_PREVIEW_ENABLED === "true");
+}
+
+export function commerceEnabled(env: Env | undefined, url: URL, options: {
+  viteDev?: boolean;
+  viteMode?: string;
+} = {}) {
+  return cataloguePreviewEnabled(env, url, options) || Boolean(env && env.SEMENCE_RUNTIME === "production");
+}
+
+export function testAdaptersEnabled(env: Env | undefined, url: URL) {
+  return Boolean(env && env.COMMERCE_TEST_ADAPTERS === "true" && (isRemoteDevRequest(env, url) || isLoopbackHost(url.hostname)));
 }
 
 export function adminAuthEnabled(env: Env, url: URL) {
   if (isLoopbackHost(url.hostname) && env.ADMIN_LOCAL_AUTH_ENABLED === "true") return true;
   return isRemoteDevRequest(env, url) && env.ADMIN_AUTH_ENABLED === "true";
+}
+
+export function indexingAllowed(env: Env | undefined, url: URL) {
+  return Boolean(env && env.SEMENCE_RUNTIME === "production" && !isRemoteDevRequest(env, url) && url.hostname !== "localhost");
 }

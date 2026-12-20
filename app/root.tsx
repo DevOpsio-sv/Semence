@@ -11,6 +11,9 @@ import type { Route } from "./+types/root";
 import { SiteHeader } from "./components/SiteHeader";
 import { SiteFooter } from "./components/SiteFooter";
 import { htmlSecurityHeaders } from "./lib/security";
+import { cloudflareEnv } from "./modules/admin/context.server";
+import { cataloguePreviewEnabled } from "./modules/runtime/environment.server";
+import { loadCart, readCartId } from "./modules/commerce/cart.server";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
@@ -41,6 +44,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </body>
     </html>
   );
+}
+
+export async function loader({ request, context }: Route.LoaderArgs) {
+  const env = context.get(cloudflareEnv);
+  const url = new URL(request.url);
+  const commerce = Boolean(env && cataloguePreviewEnabled(env, url, { viteDev: import.meta.env.DEV, viteMode: import.meta.env.MODE }));
+  let cartCount = 0;
+  if (env?.DB) {
+    try {
+      const cartId = await readCartId(request);
+      if (cartId) cartCount = (await loadCart(env.DB, cartId, commerce)).itemCount;
+    } catch {
+      cartCount = 0;
+    }
+  }
+  return { cartCount, commerce };
 }
 
 export default function App() {

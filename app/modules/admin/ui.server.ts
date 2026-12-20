@@ -30,6 +30,7 @@ export function adminPage(title: string, body: string, user?: AdminUser, csrfTok
   <div class="admin-shell">
   <header><a href="/admin">Семенце админ</a><nav>
     <a href="/admin">Табло</a><a href="/admin/products">Продукти</a><a href="/admin/inventory">Наличности</a>
+    <a href="/admin/orders">Поръчки</a><a href="/admin/settings">Настройки</a>
     <a href="/admin/content">Съдържание</a>
     <a href="/shop" target="_blank">Магазин</a></nav>
     <span style="margin-left:auto">${user ? `${user.displayName} (${user.email})` : ""}</span>

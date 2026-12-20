@@ -19,7 +19,12 @@
 		"SEMENCE_RUNTIME": "dev",
 		"SEMENCE_DEV_HOST": "semence.vasileva-silvena.workers.dev",
 		"CATALOGUE_PREVIEW_ENABLED": "true",
-		"ADMIN_AUTH_ENABLED": "true"
+		"ADMIN_AUTH_ENABLED": "true",
+		"COMMERCE_TEST_ADAPTERS": "true",
+		"MYPOS_SANDBOX": "true"
+	},
+	"triggers": {
+		"crons": ["*/15 * * * *"]
 	},
 	"d1_databases": [
 		{

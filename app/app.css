@@ -685,6 +685,21 @@ button, summary { cursor: pointer; }
 .cal-note-card h3 { margin: 0 0 8px; font-size: 1rem; }
 .cal-note-card ul { margin: 0; padding-left: 18px; }
 .cal-note-card li { margin: 0 0 6px; line-height: 1.5; }
+.cart-link { display: inline-flex; align-items: center; gap: .35rem; min-width: 44px; min-height: 44px; color: var(--color-forest); text-decoration: none; font-weight: 700; }
+.commerce-page h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.commerce-error { color: #9b2c2c; }
+.commerce-note { background: #f7f3e8; border: 1px solid #e3decf; border-radius: 12px; padding: .8rem 1rem; }
+.cart-lines { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.cart-line { display: grid; gap: .75rem; padding: 1rem; background: #fff; border: 1px solid var(--color-line); border-radius: 14px; }
+.checkout-layout { display: grid; gap: 1.5rem; }
+.checkout-form, .checkout-summary { background: #fff; border: 1px solid var(--color-line); border-radius: 16px; padding: 1rem; }
+.checkout-form label, .add-to-cart label { display: grid; gap: .3rem; margin: .6rem 0; }
+.checkout-form input, .checkout-form select, .add-to-cart input { padding: .7rem; border: 1px solid #cfc7b6; border-radius: 10px; font: inherit; }
+.legal-check { display: flex; gap: .6rem; align-items: flex-start; }
+@media (min-width: 900px) {
+  .checkout-layout { grid-template-columns: minmax(0, 1.4fr) minmax(16rem, .8fr); }
+  .cart-line { grid-template-columns: 1.4fr 1fr auto auto; align-items: center; }
+}
 @media (max-width: 700px) {
   .cal-month-nav { grid-template-columns: 1fr; }
   .cal-nav-btn { width: 100%; }

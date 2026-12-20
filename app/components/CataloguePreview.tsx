@@ -174,7 +174,7 @@ export function CataloguePreview({ data }: { data: BrowseData }) {
             </ol>
           </nav>
           <h1>{heading}</h1>
-          <p>Семена за зеленчуци, подправки и цветя. Преглед на каталога без поръчки.</p>
+          <p>Семена за зеленчуци, подправки и цветя. Поръчка е възможна само при потвърдена складова наличност.</p>
         </div>
       </div>
       <div className="container-shell catalogue-content">

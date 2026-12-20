@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Form, Link } from "react-router";
 import type { Route } from "./+types/catalogue-product";
 import { packText, priceText, ProductCards, productLink } from "../components/CataloguePreview";
 import { ProductGallery } from "../components/ProductGallery";
@@ -6,6 +6,8 @@ import { Icon } from "../components/Icon";
 import { htmlSecurityHeaders } from "../lib/security";
 import { getProductPreview } from "../modules/catalogue/browse.server";
 import { cataloguePreview } from "../modules/catalogue/preview-context.server";
+import { cloudflareEnv } from "../modules/admin/context.server";
+import { variantsForProduct, purchaseBlockReason } from "../modules/commerce/catalog.server";
 
 export function headers() {
   return htmlSecurityHeaders();
@@ -51,11 +53,15 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const db = context.get(cataloguePreview);
   const data = db && await getProductPreview(db, new URL(request.url).pathname);
   if (!data) throw new Response(null, { status: 404 });
-  return data;
+  const env = context.get(cloudflareEnv);
+  const variants = env?.DB ? await variantsForProduct(env.DB, data.product.id) : [];
+  return { ...data, variants };
 }
 
 export default function CatalogueProduct({ loaderData }: Route.ComponentProps) {
-  const { product, categories, gallery, related } = loaderData;
+  const { product, categories, gallery, related, variants } = loaderData;
+  const selected = variants[0];
+  const blocked = purchaseBlockReason(selected ?? null);
   const pack = packText(product.pack_unit, product.pack_milli);
   const path = productLink(product.path);
   const crumb = categories[0];
@@ -81,13 +87,14 @@ export default function CatalogueProduct({ loaderData }: Route.ComponentProps) {
           )}
         </section>
         <section className="catalogue-product-copy" aria-labelledby="product-title">
-          <p className="eyebrow">Преглед на каталога</p>
+          <p className="eyebrow">Каталог</p>
           <h1 id="product-title">{product.name}</h1>
           <p className="catalogue-detail-price">{priceText(product.price_minor)}</p>
-          <p>Цена от публичния каталог. Поръчки не се приемат.</p>
+          <p>Цената е от каталога. Плащането се изчислява на сървъра.</p>
           <dl className="catalogue-specs">
             <div><dt>Опаковка</dt><dd>{pack ?? "Не е посочена"}</dd></div>
             <div><dt>Марка</dt><dd>{product.brand_names ?? "Не е посочена"}</dd></div>
+            {selected && <div><dt>SKU</dt><dd>{selected.sku}{selected.sku_origin === "source" ? " · вътрешен код от източника" : ""}</dd></div>}
             {product.crop && <div><dt>Култура или група</dt><dd>{product.crop}</dd></div>}
             {categories.length > 0 && <div><dt>Категории</dt><dd>
               <ul className="catalogue-category-links">
@@ -96,8 +103,29 @@ export default function CatalogueProduct({ loaderData }: Route.ComponentProps) {
                 ))}
               </ul>
             </dd></div>}
-            <div><dt>Наличност</dt><dd>Не е потвърдена</dd></div>
+            <div><dt>Наличност</dt><dd>{
+              !selected || !selected.stock_known ? "Не е потвърдена" : (selected.available_units ?? 0) > 0 ? `${selected.available_units} бр.` : "Изчерпан"
+            }</dd></div>
           </dl>
+          {variants.length > 1 && (
+            <form method="get">
+              <label>Вариант
+                <select name="sku" defaultValue={selected?.sku}>
+                  {variants.map((variant) => <option key={variant.sku} value={variant.sku}>{variant.label || variant.sku}</option>)}
+                </select>
+              </label>
+            </form>
+          )}
+          {selected && !blocked ? (
+            <Form method="post" action="/cart" className="add-to-cart">
+              <input type="hidden" name="intent" value="add" />
+              <input type="hidden" name="sku" value={selected.sku} />
+              <label>Количество <input name="quantity" type="number" min={1} max={selected.available_units ?? 1} defaultValue={1} /></label>
+              <button className="btn-primary" type="submit">Добави в количката</button>
+            </Form>
+          ) : (
+            <p className="commerce-note">{blocked ?? "Продуктът не може да бъде поръчан."}</p>
+          )}
           <Link className="text-action" to={crumb ? productLink(crumb.path) : "/shop"}>Разгледай още семена <Icon name="arrow" /></Link>
         </section>
       </div>
