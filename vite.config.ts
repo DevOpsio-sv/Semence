@@ -2,8 +2,8 @@ import { reactRouter } from "@react-router/dev/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
-import { previewMode, previewState } from "./app/modules/catalogue/public-data";
-import { servePreviewMedia } from "./scripts/serve-preview-media";
+import { previewMode, previewState } from "./app/modules/catalogue/public-data.ts";
+import { servePreviewMedia } from "./scripts/serve-preview-media.ts";
 
 export default defineConfig(({ mode, command }) => {
   const preview = mode === previewMode && command === "serve";

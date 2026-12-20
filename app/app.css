@@ -1073,14 +1073,22 @@ a.cal-crop-name:hover { color: var(--color-leaf); }
   }
   .desktop-search .seed-search { width: 100%; background: #F4F3EE; }
   .cart-link .header-count { right: 0.15rem; }
-  .main-nav { display: flex; align-items: center; width: 100%; min-width: 0; }
+  .main-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+  }
+  .main-nav::after { content: ""; }
   .main-nav ul {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    justify-content: flex-start;
+    justify-self: center;
     width: auto;
-    gap: 0.15rem 0.75rem;
+    max-width: 100%;
+    gap: 36px;
     list-style: none;
   }
   .main-nav a {
@@ -1095,6 +1103,7 @@ a.cal-crop-name:hover { color: var(--color-leaf); }
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    justify-self: start;
     gap: 0.4rem;
     min-height: 40px !important;
     padding: 0.35rem 0.85rem !important;

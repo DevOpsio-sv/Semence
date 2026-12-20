@@ -64,14 +64,15 @@ test("shop listing is SSR, searchable, filterable, sortable and paginated", asyn
   await expect(page.locator(".catalogue-card")).toHaveCount(12);
   await expect(page.locator(".catalogue-pages [aria-current='page']")).toHaveText("2");
 
-  const search = page.getByRole("search", { name: "Търсене в каталога" }).getByRole("searchbox");
+  const search = page.getByRole("search", { name: "Търсене в основната навигация" }).getByRole("searchbox");
   await search.fill("домати");
   await search.press("Enter");
   await expect(page).toHaveURL(/q=/);
   await expect(page.locator("#catalogue-results-title")).not.toContainText("173");
   const domatiCount = await page.locator(".catalogue-card").count();
   expect(domatiCount).toBeGreaterThan(0);
-  await expect(page.getByRole("search", { name: "Търсене в каталога" }).getByRole("searchbox")).toHaveValue("домати");
+  await expect(page.getByRole("search", { name: "Търсене в основната навигация" }).getByRole("searchbox")).toHaveValue("домати");
+  await expect(page.getByRole("search", { name: "Търсене в каталога" })).toHaveCount(0);
 
   await page.goto("/shop?category=domati");
   await expect(page.locator("h1")).toHaveText("Домати");

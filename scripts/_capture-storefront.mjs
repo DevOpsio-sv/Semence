@@ -40,7 +40,7 @@ for (const [width, height] of viewports) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   const firstCard = page.locator(".shop-preview-products .catalogue-card").first();
   const cardBox = await firstCard.boundingBox();
-  console.log(JSON.stringify({
+  process.stdout.write(`${JSON.stringify({
     page: "home", width, height, overflow,
     firstCardY: cardBox?.y ?? null,
     firstCardBottom: cardBox ? Math.round(cardBox.y + cardBox.height) : null,
@@ -48,7 +48,7 @@ for (const [width, height] of viewports) {
     actionVisible: await page.locator(".shop-preview-products .catalogue-card-view, .shop-preview-products .catalogue-card-buy button").first().isVisible(),
     hero: await page.locator(".harvest-hero").count(),
     categoryLabel: await page.locator(".category-scroller .crop-link").first().innerText(),
-  }));
+  })}\n`);
 }
 
 const extra = [
@@ -72,19 +72,19 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
 
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(`${base}/shop?q=${encodeURIComponent("домати")}`, { waitUntil: "networkidle" });
-console.log("search", await page.locator("#catalogue-results-title").textContent());
+process.stdout.write(`search ${await page.locator("#catalogue-results-title").textContent()}\n`);
 
 await page.goto(`${base}/`, { waitUntil: "networkidle" });
 await page.locator(".shop-preview-products .favorite-toggle").first().click();
 await page.waitForTimeout(400);
 await page.goto(`${base}/favorites`, { waitUntil: "networkidle" });
-console.log("favorites", await page.locator(".catalogue-card").count());
+process.stdout.write(`favorites ${await page.locator(".catalogue-card").count()}\n`);
 
 await page.goto(`${base}/shop`, { waitUntil: "networkidle" });
 const productHref = await page.locator(".catalogue-card").first().getAttribute("href");
 await page.goto(`${base}${productHref}`, { waitUntil: "networkidle" });
-console.log("availability", (await page.locator(".catalogue-specs").innerText()).replace(/\s+/g, " "));
-console.log("addToCart", await page.getByRole("button", { name: "Добави в количката" }).count());
-console.log("purchaseNote", await page.locator(".commerce-note").textContent());
+process.stdout.write(`availability ${(await page.locator(".catalogue-specs").innerText()).replace(/\s+/g, " ")}\n`);
+process.stdout.write(`addToCart ${await page.getByRole("button", { name: "Добави в количката" }).count()}\n`);
+process.stdout.write(`purchaseNote ${await page.locator(".commerce-note").textContent()}\n`);
 
 await browser.close();

@@ -394,6 +394,7 @@
 @media (min-width: 1024px) {
   .catalogue-grid, .catalogue-detail .catalogue-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .home-page .shop-preview-products .catalogue-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .catalogue-layout > section > .seed-search { display: none; }
 }
 
 @media (min-width: 1440px) {

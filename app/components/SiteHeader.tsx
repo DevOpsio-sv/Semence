@@ -10,6 +10,7 @@ const catalogueLinks = [
   { to: "/garden-planner", label: "Градински планер" },
   { to: "/journal", label: "Съвети" },
 ];
+const shopFilterKeys = ["category", "brand", "crop", "pack", "min", "max", "sort"] as const;
 
 function Navigation() {
   const { pathname } = useLocation();
@@ -18,13 +19,11 @@ function Navigation() {
 
   return (
     <nav className="main-nav" aria-label="Основна навигация">
+      <Link className="nav-catalogue" to="/shop" aria-current={pathname === "/shop" && !currentCategory ? "page" : undefined}>
+        <Icon name="menu" />
+        Каталог
+      </Link>
       <ul>
-        <li>
-          <Link className="nav-catalogue" to="/shop" aria-current={pathname === "/shop" && !currentCategory ? "page" : undefined}>
-            <Icon name="menu" />
-            Каталог
-          </Link>
-        </li>
         {catalogueLinks.map(({ to, label }) => {
           const category = to.startsWith("/shop?category=") ? to.slice("/shop?category=".length) : null;
           const current = category
@@ -38,6 +37,28 @@ function Navigation() {
         })}
       </ul>
     </nav>
+  );
+}
+
+function DesktopSearch() {
+  const { pathname } = useLocation();
+  const [params] = useSearchParams();
+  const onShop = pathname === "/shop";
+  const extra: Record<string, string> = {};
+  if (onShop) {
+    for (const key of shopFilterKeys) {
+      const value = params.get(key);
+      if (value) extra[key] = value;
+    }
+  }
+  return (
+    <div className="desktop-search">
+      <SeedSearch
+        label="Търсене в основната навигация"
+        query={onShop ? params.get("q") ?? "" : undefined}
+        extra={onShop ? extra : undefined}
+      />
+    </div>
   );
 }
 
@@ -116,7 +137,7 @@ export function SiteHeader() {
       <div className="container-shell header-inner">
         <MobileMenu />
         <Logo />
-        <div className="desktop-search"><SeedSearch label="Търсене в основната навигация" /></div>
+        <DesktopSearch />
         <div className="header-tools">
           <Link className="header-icon-link favorite-link" to="/favorites" aria-label={`Любими, ${favoriteCount} продукта`}>
             <Icon name="heart" />
