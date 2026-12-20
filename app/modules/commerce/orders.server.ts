@@ -1,6 +1,6 @@
 import { recordStock, stockStatement } from "../catalogue/inventory.server";
 import { getSellableVariant } from "./catalog.server";
-import { contentWeightGrams, purchaseBlockReason } from "./availability";
+import { contentWeightGrams, quantityBlockReason, type PurchaseOptions } from "./availability";
 import { loadCart, type CartView } from "./cart.server";
 import { getSettings, settingValue } from "./settings.server";
 import { calculateShipment, speedyConfig, SPEEDY_SERVICE_STANDARD } from "../delivery/speedy.server";
@@ -99,22 +99,22 @@ export function paymentMethods(env: Env, settings: Awaited<ReturnType<typeof get
   return methods;
 }
 
-export async function createOrder(db: D1Database, env: Env, cartId: string, input: CheckoutInput, options: { allowDraft: boolean; testAdapters: boolean }) {
+export async function createOrder(db: D1Database, env: Env, cartId: string, input: CheckoutInput, options: PurchaseOptions & { testAdapters: boolean }) {
   if (!input.legal) throw new Error("Необходимо е потвърждение на условията.");
   if (!input.requestId.trim()) throw new Error("Липсва идентификатор на заявката.");
   const existing = await db.prepare("SELECT * FROM orders WHERE checkout_request_id = ?").bind(input.requestId).first<Record<string, unknown>>();
   if (existing) return existing;
 
-  const cart = await loadCart(db, cartId, options.allowDraft);
+  const cart = await loadCart(db, cartId, options);
   if (!cart.lines.length) throw new Error("Количката е празна.");
   if (cart.issues.length) throw new Error(cart.issues[0]);
 
   for (const line of cart.lines) {
     const fresh = await getSellableVariant(db, line.sku, { allowDraft: options.allowDraft });
-    const reason = purchaseBlockReason(fresh);
-    if (!fresh || reason) throw new Error(reason ?? "Продуктът вече не е наличен.");
+    if (!fresh) throw new Error("Продуктът вече не е наличен.");
+    const reason = quantityBlockReason(fresh, line.quantity, options);
+    if (reason) throw new Error(reason);
     if (fresh.price_minor !== line.price_minor) throw new Error("Цената на продукт се промени. Прегледай количката.");
-    if ((fresh.available_units ?? 0) < line.quantity) throw new Error("Недостатъчна наличност.");
   }
 
   const settings = await getSettings(db);
@@ -130,6 +130,7 @@ export async function createOrder(db: D1Database, env: Env, cartId: string, inpu
   const ttl = Number(settingValue(settings, "reservation_ttl_minutes") || "30");
   const expires = new Date(Date.now() + ttl * 60_000).toISOString();
 
+  const tracksAny = cart.lines.some((line) => line.tracks_stock);
   const statements = [
     db.prepare(`
       INSERT INTO orders (
@@ -139,13 +140,14 @@ export async function createOrder(db: D1Database, env: Env, cartId: string, inpu
         delivery_address, delivery_postcode, payment_method, currency, subtotal_minor, delivery_minor,
         tax_minor, total_minor, delivery_quote_source, order_status, payment_status, shipment_status,
         reservation_status, legal_acknowledged
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'EUR', ?, ?, ?, ?, ?, 'pending_confirmation', ?, 'unshipped', 'held', 1)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'EUR', ?, ?, ?, ?, ?, 'pending_confirmation', ?, 'unshipped', ?, 1)
     `).bind(
       orderId, ref, cartId, input.requestId, input.name.trim(), input.email.trim().toLowerCase(), input.phone.trim(),
       input.invoiceRequested ? 1 : 0, input.invoiceCompany ?? null, input.invoiceEik ?? null, input.invoiceVat ?? null, input.invoiceAddress ?? null,
       input.deliveryMethod, input.officeId ?? null, input.officeName ?? null, input.siteId ?? null, input.siteName ?? null,
       input.address ?? null, input.postcode ?? null, input.paymentMethod, cart.subtotalMinor, quote.amountMinor,
       taxMinor, total, quote.source, input.paymentMethod === "cod" ? "unpaid" : "pending",
+      tracksAny ? "held" : "none",
     ),
   ];
 
@@ -154,6 +156,7 @@ export async function createOrder(db: D1Database, env: Env, cartId: string, inpu
       INSERT INTO order_items (order_id, sku, product_id, product_name, variant_label, pack_unit, pack_quantity_milli, quantity, unit_price_minor, line_total_minor)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).bind(orderId, line.sku, line.product_id, line.product_name, line.label, line.pack_unit, line.pack_quantity_milli, line.quantity, line.price_minor, line.line_total_minor));
+    if (!line.tracks_stock) continue;
     statements.push(stockStatement(db, {
       sku: line.sku, kind: "reserve", quantity: line.quantity,
       requestId: `reserve:${orderId}:${line.sku}`, actorRef: `checkout:${ref}`,
@@ -210,6 +213,7 @@ export async function markPaid(db: D1Database, env: Env, orderId: string, provid
 export async function consumeReservations(db: D1Database, orderId: string, actor: string) {
   const { results } = await db.prepare("SELECT sku, quantity FROM inventory_reservations WHERE order_id = ? AND status = 'held'").bind(orderId)
     .all<{ sku: string; quantity: number }>();
+  if (!(results ?? []).length) return;
   for (const row of results ?? []) {
     await recordStock(db, { sku: row.sku, kind: "sale", quantity: row.quantity, requestId: `sale:${orderId}:${row.sku}`, actorRef: actor });
     await db.prepare("UPDATE inventory_reservations SET status = 'consumed' WHERE order_id = ? AND sku = ?").bind(orderId, row.sku).run();
@@ -220,6 +224,7 @@ export async function consumeReservations(db: D1Database, orderId: string, actor
 export async function releaseReservations(db: D1Database, orderId: string, actor: string, status: "released" | "expired") {
   const { results } = await db.prepare("SELECT sku, quantity FROM inventory_reservations WHERE order_id = ? AND status = 'held'").bind(orderId)
     .all<{ sku: string; quantity: number }>();
+  if (!(results ?? []).length) return;
   for (const row of results ?? []) {
     await recordStock(db, { sku: row.sku, kind: "release", quantity: row.quantity, requestId: `${status}:${orderId}:${row.sku}`, actorRef: actor });
     await db.prepare("UPDATE inventory_reservations SET status = ? WHERE order_id = ? AND sku = ?").bind(status, orderId, row.sku).run();

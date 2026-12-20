@@ -81,6 +81,9 @@ export function ProductCards({ products }: { products: CatalogueCard[] }) {
                   <strong>{priceText(product.price_minor)}</strong>
                   {pack && <span>{pack}</span>}
                 </p>
+                {product.availability_label && (
+                  <p className={`catalogue-card-stock${product.purchasable ? "" : " is-blocked"}`}>{product.availability_label}</p>
+                )}
               </div>
             </Link>
           </li>

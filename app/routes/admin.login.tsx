@@ -3,28 +3,17 @@ import { htmlSecurityHeaders } from "../lib/security";
 import { adminPage } from "../modules/admin/ui.server";
 import { cloudflareEnv } from "../modules/admin/context.server";
 import {
-  clientIp, createSession, localAdminEnabled, loginBlocked, passwordHash, recordLoginAttempt, verifyPassword, audit,
+  adminSecret, audit, clientIp, createSession, localAdminEnabled, loginBlocked, passwordHash,
+  recordLoginAttempt, safeAdminNext, verifyPassword,
 } from "../modules/admin/auth.server";
-import { isLoopbackHost } from "../modules/runtime/environment.server";
+import { timingSafeEqual } from "../modules/admin/password";
 import { data, redirect } from "react-router";
 import { AdminHtml } from "../components/AdminHtml";
 
-async function ensureLocalAdmin(db: D1Database, env: Env, request: Request) {
-  if (!isLoopbackHost(new URL(request.url).hostname)) return null;
-  const email = (env.ADMIN_LOCAL_EMAIL || "admin@semence.local").toLowerCase();
-  const password = env.ADMIN_LOCAL_PASSWORD || "SemenceLocal!2026";
-  const name = env.ADMIN_LOCAL_NAME || "Локален администратор";
-  const existing = await db.prepare("SELECT id, password_hash FROM admin_users WHERE email = ?").bind(email).first<{id:string; password_hash:string}>();
-  if (!existing) {
-    await db.prepare("INSERT INTO admin_users (id,email,display_name,role,password_hash,active) VALUES (?,?,?,?,?,1)")
-      .bind(crypto.randomUUID(), email, name, "owner", await passwordHash(password)).run();
-  }
-  return { email, password };
-}
-
-function csrfCookie(request: Request, token: string) {
+function csrfCookie(request: Request, token: string, clear = false) {
   const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
-  return `semence_admin_login_csrf=${token}; Path=/; HttpOnly; SameSite=Lax${secure}`;
+  const maxAge = clear ? "; Max-Age=0" : "";
+  return `semence_admin_login_csrf=${token}; Path=/; HttpOnly; SameSite=Lax${secure}${maxAge}`;
 }
 
 function readCookie(request: Request, name: string) {
@@ -33,30 +22,35 @@ function readCookie(request: Request, name: string) {
   return match ? decodeURIComponent(match.slice(name.length + 1)) : "";
 }
 
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[char]!));
+}
+
 export function headers() { return htmlSecurityHeaders(); }
 
 export async function loader({ request, context }: Route.LoaderArgs) {
-  const env = (context as {get:(k:unknown)=>unknown}).get(cloudflareEnv) as Env;
+  const env = (context as { get: (k: unknown) => unknown }).get(cloudflareEnv) as Env;
   const url = new URL(request.url);
   const enabled = localAdminEnabled(env, url);
-  const seeded = enabled ? await ensureLocalAdmin(env.DB, env, request) : null;
   const disabled = url.searchParams.get("disabled");
   const err = url.searchParams.get("error");
+  const next = safeAdminNext(url.searchParams.get("next"));
+  let secretReady = true;
+  try { adminSecret(env); } catch { secretReady = false; }
   const csrf = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
-  const localHint = seeded
-    ? `<p class="muted">Локална среда. По подразбиране: ${seeded.email} / ${seeded.password}</p>`
-    : "";
+  const action = next === "/admin" ? "/admin/login" : `/admin/login?next=${encodeURIComponent(next)}`;
   const body = `<div class="card" style="max-width:520px;margin:40px auto">
     <h1>Вход в администрацията</h1>
     ${disabled ? '<p class="error">Админ достъпът е изключен в тази среда.</p>' : ""}
     ${!enabled ? '<p class="muted">Административният вход е изключен.</p>' : ""}
+    ${enabled && !secretReady ? '<p class="error">Липсва конфигурация за административна сесия.</p>' : ""}
     ${err === "locked" ? '<p class="error">Твърде много неуспешни опити. Опитайте отново по-късно.</p>' : ""}
     ${err && err !== "locked" ? '<p class="error">Невалиден имейл или парола.</p>' : ""}
-    ${enabled ? `<form method="post">
+    ${enabled && secretReady ? `<form method="post" action="${escapeHtml(action)}">
       <input type="hidden" name="_csrf" value="${csrf}"/>
-      <label>Имейл<input name="email" type="email" autocomplete="username" required value="${seeded?.email ?? ""}"/></label>
+      <input type="hidden" name="next" value="${escapeHtml(next)}"/>
+      <label>Имейл<input name="email" type="email" autocomplete="username" required /></label>
       <label>Парола<input name="password" type="password" autocomplete="current-password" required /></label>
-      ${localHint}
       <button class="btn" type="submit">Вход</button>
     </form>` : ""}
   </div>`;
@@ -67,21 +61,24 @@ export async function loader({ request, context }: Route.LoaderArgs) {
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
-  const env = (context as {get:(k:unknown)=>unknown}).get(cloudflareEnv) as Env;
+  const env = (context as { get: (k: unknown) => unknown }).get(cloudflareEnv) as Env;
   const url = new URL(request.url);
+  if (!localAdminEnabled(env, url)) return redirect("/admin/login?disabled=1");
   try {
-    if (!localAdminEnabled(env, url)) return redirect("/admin/login?disabled=1");
+    adminSecret(env);
     const form = await request.formData();
     const csrf = String(form.get("_csrf") || "");
-    if (!csrf || csrf !== readCookie(request, "semence_admin_login_csrf")) {
+    const cookieCsrf = readCookie(request, "semence_admin_login_csrf");
+    if (!csrf || !cookieCsrf || !timingSafeEqual(csrf, cookieCsrf)) {
       return redirect("/admin/login?error=1");
     }
     const email = String(form.get("email") || "").toLowerCase().trim();
     const password = String(form.get("password") || "");
+    const next = safeAdminNext(String(form.get("next") || url.searchParams.get("next") || ""));
     const ip = clientIp(request);
     if (await loginBlocked(env.DB, email, ip)) return redirect("/admin/login?error=locked");
     const user = await env.DB.prepare("SELECT id, email, display_name, role, password_hash, active FROM admin_users WHERE email = ?")
-      .bind(email).first<{id:string;email:string;display_name:string;role:"owner"|"manager";password_hash:string;active:number}>();
+      .bind(email).first<{ id: string; email: string; display_name: string; role: "owner" | "manager"; password_hash: string; active: number }>();
     if (!user || !user.active || !(await verifyPassword(password, user.password_hash))) {
       await recordLoginAttempt(env.DB, email, ip, false);
       await env.DB.prepare(`INSERT INTO admin_audit_log (actor_email, action, entity_type, summary) VALUES (?, 'admin.login.failed', 'session', ?)`)
@@ -98,10 +95,12 @@ export async function action({ request, context }: Route.ActionArgs) {
       actor: { id: user.id, email: user.email, displayName: user.display_name, role: user.role },
       action: "admin.login", entityType: "session", summary: "Успешен административен вход",
     });
-    return redirect(url.searchParams.get("next") || "/admin", { headers: { "Set-Cookie": session.cookie } });
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    return redirect(`/admin/login?error=${encodeURIComponent(msg)}`);
+    const headers = new Headers();
+    headers.append("Set-Cookie", session.cookie);
+    headers.append("Set-Cookie", csrfCookie(request, "", true));
+    return redirect(next, { headers });
+  } catch {
+    return redirect("/admin/login?error=1");
   }
 }
 

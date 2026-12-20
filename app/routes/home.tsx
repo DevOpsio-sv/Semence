@@ -10,6 +10,8 @@ import type { Route } from "./+types/home";
 import { homeCatalogue } from "../modules/catalogue/browse.server";
 import { cataloguePreview } from "../modules/catalogue/preview-context.server";
 import { cloudflareEnv } from "../modules/admin/context.server";
+import { attachCardAvailability } from "../modules/commerce/catalog.server";
+import { purchaseOptions } from "../modules/commerce/purchase-context.server";
 import { listPublishedPosts } from "../modules/content/content.server";
 import "../styles/catalogue.css";
 
@@ -37,7 +39,7 @@ export function headers(): HeadersInit {
   return htmlSecurityHeaders();
 }
 
-export async function loader({ context }: Route.LoaderArgs) {
+export async function loader({ request, context }: Route.LoaderArgs) {
   const db = context.get(cataloguePreview);
   const env = (context as { get: (k: unknown) => unknown }).get(cloudflareEnv) as Env | undefined;
   const [reviewCount, catalogue, posts] = await Promise.all([
@@ -48,6 +50,9 @@ export async function loader({ context }: Route.LoaderArgs) {
     db ? homeCatalogue(db, cropCategories.map(({ slug }) => slug)) : Promise.resolve({ counts: {} as Record<string, number>, products: [] }),
     env?.DB ? listPublishedPosts(env.DB).catch(() => []) : Promise.resolve([]),
   ]);
+  if (env?.DB) {
+    catalogue.products = await attachCardAvailability(env.DB, catalogue.products, purchaseOptions(env, request));
+  }
   return { reviewCount: reviewCount ?? 0, ...catalogue, posts };
 }
 

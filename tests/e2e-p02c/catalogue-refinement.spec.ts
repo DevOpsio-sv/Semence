@@ -167,7 +167,7 @@ test("preview media is local-only, cacheless and serves cultivar photograph form
   expect(shop.headers()["cache-control"]).toContain("no-store");
   expect(shop.headers()["x-content-type-options"]).toBe("nosniff");
   expect(shop.headers()["content-type"]).toContain("text/html");
-  expect(shop.headers()["referrer-policy"]).toBe("no-referrer");
+  expect(shop.headers()["referrer-policy"]).toBe("same-origin");
   expect(shop.headers()["permissions-policy"]).toContain("camera=()");
   expect(shop.headers()["pragma"]).toBe("no-cache");
 

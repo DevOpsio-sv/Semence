@@ -1,9 +1,8 @@
 ADMIN_LOCAL_AUTH_ENABLED=true
 ADMIN_SESSION_SECRET=replace-with-at-least-32-characters
-ADMIN_LOCAL_EMAIL=admin@semence.local
-ADMIN_LOCAL_PASSWORD=replace-local-password
-ADMIN_LOCAL_NAME=Локален администратор
+# Create local administrators with: npm run admin:bootstrap -- --target local --email <email>
 COMMERCE_TEST_ADAPTERS=true
+DEV_UNTRACKED_UNKNOWN_STOCK=true
 MYPOS_SANDBOX=true
 MYPOS_SID=
 MYPOS_WALLET=

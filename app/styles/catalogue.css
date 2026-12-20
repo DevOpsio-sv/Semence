@@ -320,6 +320,8 @@
 }
 .catalogue-card-bottom strong { font-size: .9375rem; font-weight: 700; white-space: nowrap; }
 .catalogue-card-bottom span { color: var(--color-muted); font-size: .75rem; white-space: nowrap; }
+.catalogue-card-stock { margin: .2rem 0 0; color: var(--color-muted); font-size: .72rem; line-height: 1.3; }
+.catalogue-card-stock.is-blocked { color: #8a4b00; }
 
 .catalogue-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem; margin-top: 1.25rem; }
 .catalogue-pages ol { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: 0; padding: 0; list-style: none; }

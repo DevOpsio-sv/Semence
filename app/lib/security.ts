@@ -4,7 +4,7 @@ export const SECURITY_HEADERS: Record<string, string> = {
   "X-Robots-Tag": NOINDEX_ROBOTS_VALUE,
   "Cache-Control": "no-store, no-cache, must-revalidate",
   "Pragma": "no-cache",
-  "Referrer-Policy": "no-referrer",
+  "Referrer-Policy": "same-origin",
   "X-Content-Type-Options": "nosniff",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 };

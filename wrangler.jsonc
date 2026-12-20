@@ -21,6 +21,7 @@
 		"CATALOGUE_PREVIEW_ENABLED": "true",
 		"ADMIN_AUTH_ENABLED": "true",
 		"COMMERCE_TEST_ADAPTERS": "true",
+		"DEV_UNTRACKED_UNKNOWN_STOCK": "true",
 		"MYPOS_SANDBOX": "true"
 	},
 	"triggers": {

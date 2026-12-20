@@ -14,6 +14,7 @@ import { htmlSecurityHeaders } from "./lib/security";
 import { cloudflareEnv } from "./modules/admin/context.server";
 import { cataloguePreviewEnabled } from "./modules/runtime/environment.server";
 import { loadCart, readCartId } from "./modules/commerce/cart.server";
+import { purchaseOptions } from "./modules/commerce/purchase-context.server";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
@@ -26,7 +27,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="referrer" content="no-referrer" />
+        <meta name="referrer" content="same-origin" />
         <Meta />
         <Links />
       </head>
@@ -54,7 +55,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   if (env?.DB) {
     try {
       const cartId = await readCartId(request);
-      if (cartId) cartCount = (await loadCart(env.DB, cartId, commerce)).itemCount;
+      if (cartId) cartCount = (await loadCart(env.DB, cartId, purchaseOptions(env, request))).itemCount;
     } catch {
       cartCount = 0;
     }

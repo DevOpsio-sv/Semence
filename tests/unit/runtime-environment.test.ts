@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  adminAuthEnabled, cataloguePreviewEnabled, isLoopbackHost, isRemoteDevRequest,
+  adminAuthEnabled, cataloguePreviewEnabled, devUnknownStockPurchasable, isLoopbackHost, isRemoteDevRequest,
 } from "../../app/modules/runtime/environment.server";
 import { catalogueMediaKey } from "../../app/modules/catalogue/media-route.server";
 import { passwordHash, verifyPassword } from "../../app/modules/admin/auth.server";
@@ -29,6 +29,16 @@ describe("runtime environment", () => {
     expect(isRemoteDevRequest(env, other)).toBe(false);
     expect(cataloguePreviewEnabled(env, other)).toBe(false);
     expect(isLoopbackHost("localhost")).toBe(true);
+  });
+
+  it("enables the unknown-stock purchase override only on DEV", () => {
+    const remote = new URL("https://semence.vasileva-silvena.workers.dev/shop");
+    const other = new URL("https://semence.bg/shop");
+    const flagged = { ...env, DEV_UNTRACKED_UNKNOWN_STOCK: "true" } as Env;
+    expect(devUnknownStockPurchasable(flagged, remote)).toBe(true);
+    expect(devUnknownStockPurchasable(flagged, other)).toBe(false);
+    expect(devUnknownStockPurchasable({ ...flagged, SEMENCE_RUNTIME: "production" } as Env, remote)).toBe(false);
+    expect(devUnknownStockPurchasable(env, remote)).toBe(false);
   });
 
   it("accepts only deterministic catalogue media keys", () => {

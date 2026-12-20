@@ -7,7 +7,7 @@ describe("security headers", () => {
     expect(headers.get("X-Robots-Tag")).toBe(NOINDEX_ROBOTS_VALUE);
     expect(headers.get("Cache-Control")).toContain("no-store");
     expect(headers.get("Content-Type")).toBe("text/plain");
-    expect(headers.get("Referrer-Policy")).toBe("no-referrer");
+    expect(headers.get("Referrer-Policy")).toBe("same-origin");
     expect(headers.get("X-Content-Type-Options")).toBe("nosniff");
   });
 

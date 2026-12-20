@@ -5,6 +5,7 @@ import { AdminHtml } from "../components/AdminHtml";
 import { requireCsrf, audit } from "../modules/admin/auth.server";
 import { redirect } from "react-router";
 import { recordStock, getStock } from "../modules/catalogue/inventory.server";
+import { setInventoryMode } from "../modules/commerce/catalog.server";
 
 function esc(s: unknown){ return String(s ?? "").replace(/[&<>"']/g, c=>({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]!)); }
 
@@ -59,6 +60,18 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
           <div style="border-top:1px solid #ece7da;padding-top:8px;margin-top:8px">
             <p><strong>SKU:</strong> ${esc(v.sku)} | <strong>Цена:</strong> ${v.price_minor!=null?(Number(v.price_minor)/100).toFixed(2)+" EUR":"—"} | <strong>Опаковка:</strong> ${esc(v.pack_milli!=null?(Number(v.pack_milli)/1000):"")} ${esc(v.pack_unit||"")}</p>
             <p><strong>Наличност:</strong> ${b ? `${b.available_units} налични (физически ${b.physical_units}, резервирани ${b.reserved_units}, версия ${b.version})` : '<span class="warn">Неизвестна — няма запис в складовия дневник</span>'}</p>
+            <p><strong>Режим:</strong> ${esc(v.inventory_mode || "tracked")}</p>
+            <form method="post" style="margin-top:8px">
+              <input type="hidden" name="_csrf" value="${esc(session.csrf_token)}"/>
+              <input type="hidden" name="intent" value="inventory-mode"/>
+              <input type="hidden" name="sku" value="${esc(sku)}"/>
+              <label>Режим на наличност
+                <select name="inventory_mode">
+                  ${[["tracked","Проследявана"],["untracked","Без складово проследяване"],["unavailable","Недостъпен за поръчка"]].map(([value,label])=>`<option value="${value}" ${String(v.inventory_mode||"tracked")===value?"selected":""}>${label}</option>`).join("")}
+                </select>
+              </label>
+              <button class="btn secondary" type="submit">Запази режима</button>
+            </form>
             <form method="post" style="margin-top:8px">
               <input type="hidden" name="_csrf" value="${esc(session.csrf_token)}"/>
               <input type="hidden" name="intent" value="stock"/>
@@ -119,6 +132,13 @@ export async function action({ request, context, params }: Route.ActionArgs) {
         .bind(name, slug, crop, status, description, seoTitle, seoDescription, id).run();
       const after = await db.prepare("SELECT * FROM catalogue_products WHERE id=?").bind(id).first<Record<string, unknown>>();
       await audit(db, { actor: user, action: "product.update", entityType: "product", entityId: id, summary: `Обновен продукт ${name}`, before, after });
+      return redirect(`/admin/products/${encodeURIComponent(id)}?saved=1`);
+    }
+    if (intent === "inventory-mode") {
+      const sku = String(form.get("sku")||"").trim().toUpperCase();
+      const mode = String(form.get("inventory_mode")||"") as "tracked"|"untracked"|"unavailable";
+      await setInventoryMode(db, sku, mode);
+      await audit(db, { actor: user, action: "inventory.mode", entityType: "sku", entityId: sku, summary: `Режим на наличност ${mode} за ${sku}`, after: { sku, mode } });
       return redirect(`/admin/products/${encodeURIComponent(id)}?saved=1`);
     }
     if (intent === "stock") {

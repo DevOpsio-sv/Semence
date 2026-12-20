@@ -7,6 +7,7 @@ import type { Snapshot } from "./public-snapshot.ts";
 export type Bound = {
   first(): Promise<unknown>;
   all(): Promise<{ results: Record<string, unknown>[] }>;
+  run(): Promise<unknown>;
 };
 export type LocalDatabase = {
   prepare(query: string): { bind(...values: unknown[]): Bound };
@@ -18,6 +19,14 @@ export function openPreviewDatabase(state = previewState) {
     configPath: resolve("wrangler.jsonc"),
     remoteBindings: false,
     persist: { path: join(state, "v3") },
+  });
+}
+
+export function openLocalDevDatabase(persistTo?: string) {
+  return getPlatformProxy<{ DB: LocalDatabase }>({
+    configPath: resolve("wrangler.jsonc"),
+    remoteBindings: false,
+    persist: persistTo ? { path: persistTo } : true,
   });
 }
 

@@ -12,6 +12,10 @@ export async function adminContext(context: unknown, request: Request) {
   return { env, db, session, user };
 }
 
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[char]!));
+}
+
 export function adminPage(title: string, body: string, user?: AdminUser, csrfToken?: string) {
   return `<style>
     .admin-shell{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#f7f3e8;color:#23331f}
@@ -33,8 +37,8 @@ export function adminPage(title: string, body: string, user?: AdminUser, csrfTok
     <a href="/admin/orders">Поръчки</a><a href="/admin/settings">Настройки</a>
     <a href="/admin/content">Съдържание</a>
     <a href="/shop" target="_blank">Магазин</a></nav>
-    <span style="margin-left:auto">${user ? `${user.displayName} (${user.email})` : ""}</span>
-    ${user ? `<form class="inline" method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="${csrfToken ?? ""}"/><button class="btn secondary" type="submit">Изход</button></form>` : ""}
-  </header><main><h1 class="sr-only">${title}</h1>${body}</main></div>`;
+    <span style="margin-left:auto">${user ? `${escapeHtml(user.displayName)} (${escapeHtml(user.email)})` : ""}</span>
+    ${user ? `<form class="inline" method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="${escapeHtml(csrfToken ?? "")}"/><button class="btn secondary" type="submit">Изход</button></form>` : ""}
+  </header><main><h1 class="sr-only">${escapeHtml(title)}</h1>${body}</main></div>`;
 }
 

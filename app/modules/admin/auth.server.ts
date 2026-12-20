@@ -1,11 +1,14 @@
 ﻿import { createCookie, redirect } from "react-router";
 import { adminAuthEnabled, isLoopbackHost } from "../runtime/environment.server";
+import { passwordHash, timingSafeEqual, verifyPassword } from "./password";
 
 export type AdminUser = { id: string; email: string; displayName: string; role: "owner" | "manager" };
 
-const PBKDF2_ITERATIONS = 210_000;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_MAX_FAILURES = 5;
+const SESSION_TTL_SECONDS = 60 * 60 * 8;
+
+export { passwordHash, verifyPassword };
 
 function bytes(value: string) {
   return new TextEncoder().encode(value);
@@ -15,38 +18,9 @@ function hex(buffer: ArrayBuffer | Uint8Array) {
   return [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function fromHex(value: string) {
-  const bytesOut = new Uint8Array(value.length / 2);
-  for (let index = 0; index < bytesOut.length; index += 1) {
-    bytesOut[index] = Number.parseInt(value.slice(index * 2, index * 2 + 2), 16);
-  }
-  return bytesOut;
-}
-
-function timingSafeEqual(left: string, right: string) {
-  if (left.length !== right.length) return false;
-  let mismatch = 0;
-  for (let index = 0; index < left.length; index += 1) mismatch |= left.charCodeAt(index) ^ right.charCodeAt(index);
-  return mismatch === 0;
-}
-
-async function sha256(value: string) {
-  return hex(await crypto.subtle.digest("SHA-256", bytes(value)));
-}
-
 async function sign(value: string, secret: string) {
   const key = await crypto.subtle.importKey("raw", bytes(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return hex(await crypto.subtle.sign("HMAC", key, bytes(value)));
-}
-
-async function pbkdf2(password: string, salt: Uint8Array, iterations: number) {
-  const key = await crypto.subtle.importKey("raw", bytes(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits(
-    { name: "PBKDF2", hash: "SHA-256", salt: new Uint8Array(salt), iterations },
-    key,
-    256,
-  );
-  return hex(bits);
 }
 
 function sessionCookie(request: Request) {
@@ -56,27 +30,8 @@ function sessionCookie(request: Request) {
     sameSite: "lax",
     path: "/",
     secure: url.protocol === "https:",
+    maxAge: SESSION_TTL_SECONDS,
   });
-}
-
-export async function passwordHash(password: string) {
-  const salt = crypto.getRandomValues(new Uint8Array(16));
-  const digest = await pbkdf2(password, salt, PBKDF2_ITERATIONS);
-  return `pbkdf2$sha256$${PBKDF2_ITERATIONS}$${hex(salt)}$${digest}`;
-}
-
-export async function verifyPassword(password: string, stored: string) {
-  const parts = stored.split("$");
-  if (parts[0] === "pbkdf2" && parts[1] === "sha256" && parts[2] && parts[3] && parts[4]) {
-    const iterations = Number(parts[2]);
-    if (!Number.isInteger(iterations) || iterations < 100_000) return false;
-    const digest = await pbkdf2(password, fromHex(parts[3]), iterations);
-    return timingSafeEqual(digest, parts[4]);
-  }
-  if (parts[0] === "sha256" && parts[1] && parts[2]) {
-    return timingSafeEqual(await sha256(`${parts[1]}:${password}`), parts[2]);
-  }
-  return false;
 }
 
 export function localAdminEnabled(env: Env, request: URL) {
@@ -89,20 +44,38 @@ export function adminSecret(env: Env) {
   return secret;
 }
 
+export function safeAdminNext(value: string | null | undefined) {
+  const next = (value ?? "").trim();
+  if (!next.startsWith("/admin")) return "/admin";
+  if (next.startsWith("//") || next.includes("\\") || next.includes("://")) return "/admin";
+  const path = next.split("?")[0] ?? next;
+  if (path === "/admin/login" || path === "/admin/logout" || path.startsWith("/admin/login/") || path.startsWith("/admin/logout/")) {
+    return "/admin";
+  }
+  return next;
+}
+
 export async function createSession(db: D1Database, userId: string, env: Env, request: Request) {
   const id = hex(crypto.getRandomValues(new Uint8Array(32)));
   const csrf = hex(crypto.getRandomValues(new Uint8Array(32)));
-  const expires = new Date(Date.now() + 1000 * 60 * 60 * 8).toISOString();
+  const expires = new Date(Date.now() + SESSION_TTL_SECONDS * 1000).toISOString();
   await db.prepare(`INSERT INTO admin_sessions (id, user_id, csrf_token, expires_at) VALUES (?, ?, ?, ?)`)
     .bind(id, userId, csrf, expires).run();
   const sig = await sign(id, adminSecret(env));
   return { cookie: await sessionCookie(request).serialize(`${id}.${sig}`), csrf };
 }
 
-export async function destroySession(db: D1Database, request: Request, _env: Env) {
+export async function destroySession(db: D1Database, request: Request, env: Env) {
   const raw = await sessionCookie(request).parse(request.headers.get("Cookie"));
-  const id = typeof raw === "string" ? raw.split(".")[0] : null;
-  if (id) await db.prepare("UPDATE admin_sessions SET revoked_at = CURRENT_TIMESTAMP WHERE id = ? AND revoked_at IS NULL").bind(id).run();
+  if (typeof raw === "string") {
+    const [id, sig] = raw.split(".");
+    if (id && sig) {
+      const expected = await sign(id, adminSecret(env));
+      if (timingSafeEqual(sig, expected)) {
+        await db.prepare("UPDATE admin_sessions SET revoked_at = CURRENT_TIMESTAMP WHERE id = ? AND revoked_at IS NULL").bind(id).run();
+      }
+    }
+  }
   return await sessionCookie(request).serialize("", { maxAge: 0 });
 }
 
@@ -113,11 +86,12 @@ export async function readSession(db: D1Database, request: Request, env: Env) {
   if (!id || !sig) return null;
   const expected = await sign(id, adminSecret(env));
   if (!timingSafeEqual(sig, expected)) return null;
+  const now = new Date().toISOString();
   return await db.prepare(`
     SELECT s.id as session_id, s.csrf_token, u.id, u.email, u.display_name as displayName, u.role
     FROM admin_sessions s JOIN admin_users u ON u.id = s.user_id
-    WHERE s.id = ? AND s.revoked_at IS NULL AND s.expires_at > datetime('now') AND u.active = 1
-  `).bind(id).first<{ session_id: string; csrf_token: string; id: string; email: string; displayName: string; role: "owner" | "manager" }>();
+    WHERE s.id = ? AND s.revoked_at IS NULL AND s.expires_at > ? AND u.active = 1
+  `).bind(id, now).first<{ session_id: string; csrf_token: string; id: string; email: string; displayName: string; role: "owner" | "manager" }>();
 }
 
 export async function requireAdmin(db: D1Database, request: Request, env: Env) {
@@ -133,7 +107,7 @@ export async function requireAdmin(db: D1Database, request: Request, env: Env) {
 export async function requireCsrf(request: Request, session: { csrf_token: string }) {
   const form = await request.clone().formData();
   const token = form.get("_csrf");
-  if (typeof token !== "string" || token !== session.csrf_token) {
+  if (typeof token !== "string" || !timingSafeEqual(token, session.csrf_token)) {
     throw new Response("Invalid CSRF token", { status: 403 });
   }
   return form;

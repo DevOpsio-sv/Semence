@@ -2,47 +2,45 @@ import { Form, Link, data, redirect } from "react-router";
 import type { Route } from "./+types/cart";
 import { htmlSecurityHeaders } from "../lib/security";
 import { cloudflareEnv } from "../modules/admin/context.server";
-import { cataloguePreviewEnabled } from "../modules/runtime/environment.server";
 import { addToCart, ensureCart, loadCart, updateCartItem } from "../modules/commerce/cart.server";
 import { formatEur } from "../modules/commerce/money";
+import { purchaseOptions } from "../modules/commerce/purchase-context.server";
 
 export function headers() { return htmlSecurityHeaders(); }
 export function meta() { return [{ title: "Количка — Семенце" }]; }
 
-function allowDraft(env: Env, request: Request) {
-  return cataloguePreviewEnabled(env, new URL(request.url), { viteDev: import.meta.env.DEV, viteMode: import.meta.env.MODE });
-}
-
 export async function loader({ request, context }: Route.LoaderArgs) {
   const env = context.get(cloudflareEnv);
   if (!env?.DB) throw new Response("Количката не е налична.", { status: 503 });
+  const options = purchaseOptions(env, request);
   const cart = await ensureCart(env.DB, request);
-  const view = await loadCart(env.DB, cart.id, allowDraft(env, request));
+  const view = await loadCart(env.DB, cart.id, options);
   const headers = cart.setCookie ? { "Set-Cookie": cart.setCookie } : undefined;
   return data({ cart: view }, { headers });
 }
 
 export async function action({ request, context }: Route.ActionArgs) {
   const env = context.get(cloudflareEnv);
+  const options = purchaseOptions(env, request);
   const cart = await ensureCart(env.DB, request);
   const form = await request.formData();
   const intent = String(form.get("intent") || "");
   const headers = cart.setCookie ? { "Set-Cookie": cart.setCookie } : undefined;
   try {
     if (intent === "add") {
-      await addToCart(env.DB, cart.id, String(form.get("sku") || ""), Number(form.get("quantity") || 1), allowDraft(env, request));
+      await addToCart(env.DB, cart.id, String(form.get("sku") || ""), Number(form.get("quantity") || 1), options);
       return redirect("/cart", { headers });
     }
     if (intent === "update") {
-      await updateCartItem(env.DB, cart.id, String(form.get("sku") || ""), Number(form.get("quantity") || 0), allowDraft(env, request));
+      await updateCartItem(env.DB, cart.id, String(form.get("sku") || ""), Number(form.get("quantity") || 0), options);
       return redirect("/cart", { headers });
     }
     if (intent === "remove") {
-      await updateCartItem(env.DB, cart.id, String(form.get("sku") || ""), 0, allowDraft(env, request));
+      await updateCartItem(env.DB, cart.id, String(form.get("sku") || ""), 0, options);
       return redirect("/cart", { headers });
     }
   } catch (error) {
-    const view = await loadCart(env.DB, cart.id, allowDraft(env, request));
+    const view = await loadCart(env.DB, cart.id, options);
     return data({ cart: view, error: error instanceof Error ? error.message : "Грешка" }, { headers, status: 400 });
   }
   return redirect("/cart", { headers });
@@ -71,7 +69,7 @@ export default function CartPage({ loaderData, actionData }: Route.ComponentProp
                   <input type="hidden" name="intent" value="update" />
                   <input type="hidden" name="sku" value={line.sku} />
                   <label>Количество
-                    <input name="quantity" type="number" min={1} max={99} defaultValue={line.quantity} />
+                    <input name="quantity" type="number" min={1} max={line.max_quantity} defaultValue={line.quantity} />
                   </label>
                   <button className="btn-secondary" type="submit">Обнови</button>
                 </Form>

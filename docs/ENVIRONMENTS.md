@@ -20,9 +20,23 @@
 
 Runtime secrets are stored as Cloudflare Worker secrets, not in Git:
 
-- `ADMIN_SESSION_SECRET`
+- `ADMIN_SESSION_SECRET` (minimum 32 characters; required for administrator sessions)
 
-Local development secrets stay in gitignored `.dev.vars`. See `.dev.vars.example`.
+Worker vars used by remote DEV administration, defined in `wrangler.jsonc`:
+
+- `ADMIN_AUTH_ENABLED=true`
+- `SEMENCE_RUNTIME=dev`
+- `SEMENCE_DEV_HOST=semence.vasileva-silvena.workers.dev`
+
+Local development secrets stay in gitignored `.dev.vars`. See `.dev.vars.example`. Local loopback administration also requires `ADMIN_LOCAL_AUTH_ENABLED=true` and `ADMIN_SESSION_SECRET`.
+
+Remote DEV administrator login: https://semence.vasileva-silvena.workers.dev/admin/login
+
+Create an administrator with an interactive password prompt. The command inserts a new account and refuses to replace an existing administrator:
+
+```powershell
+npm run admin:bootstrap -- --target remote-dev --email <email> --name "SEMENCE Administrator"
+```
 
 ## Database
 

@@ -8,6 +8,9 @@ import { searchLimit, shopCategories, shopUrl } from "../lib/storefront";
 import { CataloguePreview } from "../components/CataloguePreview";
 import { browseCatalogue } from "../modules/catalogue/browse.server";
 import { cataloguePreview } from "../modules/catalogue/preview-context.server";
+import { cloudflareEnv } from "../modules/admin/context.server";
+import { attachCardAvailability } from "../modules/commerce/catalog.server";
+import { purchaseOptions } from "../modules/commerce/purchase-context.server";
 
 export function meta({ loaderData }: Route.MetaArgs) {
   if (loaderData?.catalogue) {
@@ -32,7 +35,14 @@ export function headers(): HeadersInit {
 export async function loader({ request, context }: Route.LoaderArgs) {
   const { searchParams } = new URL(request.url);
   const db = context.get(cataloguePreview);
-  if (db) return { catalogue: await browseCatalogue(db, searchParams) };
+  if (db) {
+    const catalogue = await browseCatalogue(db, searchParams);
+    const env = context.get(cloudflareEnv);
+    if (env?.DB) {
+      catalogue.products = await attachCardAvailability(env.DB, catalogue.products, purchaseOptions(env, request));
+    }
+    return { catalogue };
+  }
   const requestedCategory = searchParams.get("category");
   const category = shopCategories.find(({ slug }) => slug === requestedCategory) ?? null;
 

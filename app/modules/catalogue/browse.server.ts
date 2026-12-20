@@ -7,7 +7,11 @@ export type CatalogueProduct = {
   id: string; name: string; crop: string | null; path: string; price_minor: number;
   pack_unit: string | null; pack_milli: number | null; brand_names: string | null;
 };
-export type CatalogueCard = CatalogueProduct & { image?: MediaImage };
+export type CatalogueCard = CatalogueProduct & {
+  image?: MediaImage;
+  availability_label?: string;
+  purchasable?: boolean;
+};
 type Category = { slug: string; name: string; parent_slug: string | null; path: string; total: number };
 type Brand = { id: number; name: string; total: number };
 type Archive = { path: string; product_id: string | null; category_slug: string | null; brand_id: number | null };

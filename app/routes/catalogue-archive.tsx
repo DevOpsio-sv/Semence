@@ -3,6 +3,9 @@ import { CataloguePreview } from "../components/CataloguePreview";
 import { htmlSecurityHeaders } from "../lib/security";
 import { browseCatalogue, findArchive } from "../modules/catalogue/browse.server";
 import { cataloguePreview } from "../modules/catalogue/preview-context.server";
+import { cloudflareEnv } from "../modules/admin/context.server";
+import { attachCardAvailability } from "../modules/commerce/catalog.server";
+import { purchaseOptions } from "../modules/commerce/purchase-context.server";
 
 export function headers() {
   return htmlSecurityHeaders();
@@ -13,7 +16,10 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const archive = db && await findArchive(db, url.pathname);
   if (!db || !archive || archive.product_id) throw new Response(null, { status: 404 });
-  return { catalogue: await browseCatalogue(db, url.searchParams, archive), path: archive.path };
+  const catalogue = await browseCatalogue(db, url.searchParams, archive);
+  const env = context.get(cloudflareEnv);
+  if (env?.DB) catalogue.products = await attachCardAvailability(env.DB, catalogue.products, purchaseOptions(env, request));
+  return { catalogue, path: archive.path };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {

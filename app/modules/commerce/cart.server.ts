@@ -1,8 +1,13 @@
 import { cartCookie } from "./cookies.server";
 import { getSellableVariant } from "./catalog.server";
-import { purchaseBlockReason, type SellableVariant } from "./availability";
+import { evaluatePurchase, quantityBlockReason, type PurchaseOptions, type SellableVariant } from "./availability";
 
-export type CartLine = SellableVariant & { quantity: number; line_total_minor: number };
+export type CartLine = SellableVariant & {
+  quantity: number;
+  line_total_minor: number;
+  tracks_stock: boolean;
+  max_quantity: number;
+};
 
 export type CartView = {
   id: string;
@@ -32,25 +37,27 @@ export async function ensureCart(db: D1Database, request: Request) {
   return { id, setCookie: await cartCookie(request).serialize(id) };
 }
 
-export async function loadCart(db: D1Database, cartId: string, allowDraft: boolean): Promise<CartView> {
+export async function loadCart(db: D1Database, cartId: string, options: PurchaseOptions): Promise<CartView> {
   const { results } = await db.prepare("SELECT sku, quantity FROM cart_items WHERE cart_id = ? ORDER BY sku")
     .bind(cartId).all<{ sku: string; quantity: number }>();
   const lines: CartLine[] = [];
   const issues: string[] = [];
   for (const item of results ?? []) {
-    const variant = await getSellableVariant(db, item.sku, { allowDraft });
-    const reason = purchaseBlockReason(variant);
-    if (!variant || reason) {
-      issues.push(`${item.sku}: ${reason ?? "Продуктът вече не е наличен."}`);
+    const variant = await getSellableVariant(db, item.sku, { allowDraft: options.allowDraft });
+    const decision = evaluatePurchase(variant, options);
+    if (!variant || !decision.purchasable) {
+      issues.push(`${item.sku}: ${decision.reason ?? "Продуктът вече не е наличен."}`);
       continue;
     }
-    if ((variant.available_units ?? 0) < item.quantity) {
-      issues.push(`${variant.product_name}: налични са само ${variant.available_units} бр.`);
+    if (decision.tracksStock && decision.maxQuantity < item.quantity) {
+      issues.push(`${variant.product_name}: налични са само ${decision.maxQuantity} бр.`);
     }
     lines.push({
       ...variant,
       quantity: item.quantity,
       line_total_minor: (variant.price_minor ?? 0) * item.quantity,
+      tracks_stock: decision.tracksStock,
+      max_quantity: decision.maxQuantity,
     });
   }
   return {
@@ -62,16 +69,15 @@ export async function loadCart(db: D1Database, cartId: string, allowDraft: boole
   };
 }
 
-export async function addToCart(db: D1Database, cartId: string, sku: string, quantity: number, allowDraft: boolean) {
+export async function addToCart(db: D1Database, cartId: string, sku: string, quantity: number, options: PurchaseOptions) {
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) throw new Error("Невалидно количество.");
-  const variant = await getSellableVariant(db, sku, { allowDraft });
-  const reason = purchaseBlockReason(variant);
-  if (!variant || reason) throw new Error(reason ?? "Продуктът не може да бъде добавен.");
+  const variant = await getSellableVariant(db, sku, { allowDraft: options.allowDraft });
+  if (!variant) throw new Error("Продуктът не може да бъде добавен.");
   const current = await db.prepare("SELECT quantity FROM cart_items WHERE cart_id = ? AND sku = ?")
     .bind(cartId, variant.sku).first<number>("quantity") ?? 0;
   const next = current + quantity;
-  if (next > 99) throw new Error("Количеството надвишава допустимия максимум.");
-  if ((variant.available_units ?? 0) < next) throw new Error("Няма достатъчна потвърдена наличност.");
+  const reason = quantityBlockReason(variant, next, options);
+  if (reason) throw new Error(reason);
   await db.prepare(`
     INSERT INTO cart_items (cart_id, sku, quantity) VALUES (?, ?, ?)
     ON CONFLICT(cart_id, sku) DO UPDATE SET quantity = excluded.quantity
@@ -79,16 +85,16 @@ export async function addToCart(db: D1Database, cartId: string, sku: string, qua
   await db.prepare("UPDATE carts SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?").bind(cartId).run();
 }
 
-export async function updateCartItem(db: D1Database, cartId: string, sku: string, quantity: number, allowDraft: boolean) {
+export async function updateCartItem(db: D1Database, cartId: string, sku: string, quantity: number, options: PurchaseOptions) {
   if (!Number.isInteger(quantity) || quantity < 0 || quantity > 99) throw new Error("Невалидно количество.");
   if (quantity === 0) {
     await db.prepare("DELETE FROM cart_items WHERE cart_id = ? AND sku = ?").bind(cartId, sku.toUpperCase()).run();
     return;
   }
-  const variant = await getSellableVariant(db, sku, { allowDraft });
-  const reason = purchaseBlockReason(variant);
-  if (!variant || reason) throw new Error(reason ?? "Продуктът не може да бъде обновен.");
-  if ((variant.available_units ?? 0) < quantity) throw new Error("Няма достатъчна потвърдена наличност.");
+  const variant = await getSellableVariant(db, sku, { allowDraft: options.allowDraft });
+  if (!variant) throw new Error("Продуктът не може да бъде обновен.");
+  const reason = quantityBlockReason(variant, quantity, options);
+  if (reason) throw new Error(reason);
   await db.prepare("UPDATE cart_items SET quantity = ? WHERE cart_id = ? AND sku = ?")
     .bind(quantity, cartId, variant.sku).run();
 }

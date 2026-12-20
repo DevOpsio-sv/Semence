@@ -2,28 +2,26 @@ import { Form, Link, data, redirect } from "react-router";
 import type { Route } from "./+types/checkout";
 import { htmlSecurityHeaders } from "../lib/security";
 import { cloudflareEnv } from "../modules/admin/context.server";
-import { cataloguePreviewEnabled, testAdaptersEnabled } from "../modules/runtime/environment.server";
+import { testAdaptersEnabled } from "../modules/runtime/environment.server";
 import { ensureCart, loadCart } from "../modules/commerce/cart.server";
 import { checkoutCookie } from "../modules/commerce/cookies.server";
 import { formatEur } from "../modules/commerce/money";
 import { createOrder, paymentMethods } from "../modules/commerce/orders.server";
 import type { DeliveryMethod, PaymentMethod } from "../modules/commerce/orders.server";
+import { purchaseOptions } from "../modules/commerce/purchase-context.server";
 import { getSettings } from "../modules/commerce/settings.server";
 import { findOffices, findSites, speedyConfig } from "../modules/delivery/speedy.server";
 
 export function headers() { return htmlSecurityHeaders(); }
 export function meta() { return [{ title: "Плащане — Семенце" }]; }
 
-function allowDraft(env: Env, request: Request) {
-  return cataloguePreviewEnabled(env, new URL(request.url), { viteDev: import.meta.env.DEV, viteMode: import.meta.env.MODE });
-}
-
 export async function loader({ request, context }: Route.LoaderArgs) {
   const env = context.get(cloudflareEnv);
   const url = new URL(request.url);
+  const options = purchaseOptions(env, request);
   const cartRef = await ensureCart(env.DB, request);
-  const cart = await loadCart(env.DB, cartRef.id, allowDraft(env, request));
-  if (!cart.lines.length) throw redirect("/cart");
+  const cart = await loadCart(env.DB, cartRef.id, options);
+  if (!cart.lines.length || cart.issues.length) throw redirect("/cart");
   const settings = await getSettings(env.DB);
   const testAdapters = testAdaptersEnabled(env, url);
   const methods = paymentMethods(env, settings, testAdapters);
@@ -83,7 +81,7 @@ export async function action({ request, context }: Route.ActionArgs) {
       invoiceAddress: String(form.get("invoice_address") || "") || undefined,
       legal: form.get("legal") === "1",
       requestId,
-    }, { allowDraft: allowDraft(env, request), testAdapters: testAdaptersEnabled(env, url) });
+    }, { ...purchaseOptions(env, request), testAdapters: testAdaptersEnabled(env, url) });
     const ref = String(order.public_ref);
     if (order.payment_method === "mypos_card") return redirect(`/pay/mypos/${ref}`);
     if (order.payment_method === "dev_test") return redirect(`/pay/test/${ref}`);

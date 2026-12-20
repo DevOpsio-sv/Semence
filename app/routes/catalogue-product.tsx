@@ -7,8 +7,9 @@ import { htmlSecurityHeaders } from "../lib/security";
 import { getProductPreview } from "../modules/catalogue/browse.server";
 import { cataloguePreview } from "../modules/catalogue/preview-context.server";
 import { cloudflareEnv } from "../modules/admin/context.server";
-import { variantsForProduct } from "../modules/commerce/catalog.server";
-import { purchaseBlockReason } from "../modules/commerce/availability";
+import { attachCardAvailability, variantsForProduct } from "../modules/commerce/catalog.server";
+import { evaluatePurchase } from "../modules/commerce/availability";
+import { purchaseOptions } from "../modules/commerce/purchase-context.server";
 
 export function headers() {
   return htmlSecurityHeaders();
@@ -55,13 +56,24 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const data = db && await getProductPreview(db, new URL(request.url).pathname);
   if (!data) throw new Response(null, { status: 404 });
   const env = context.get(cloudflareEnv);
+  const options = env ? purchaseOptions(env, request) : { allowDraft: true, devUnknownStockPurchasable: false };
   const variants = env?.DB ? await variantsForProduct(env.DB, data.product.id) : [];
-  return { ...data, variants, blocked: purchaseBlockReason(variants[0] ?? null) };
+  const requested = new URL(request.url).searchParams.get("sku");
+  const selected = variants.find((variant) => variant.sku === requested?.toUpperCase()) ?? variants[0] ?? null;
+  const decision = evaluatePurchase(selected, options);
+  const related = env?.DB ? await attachCardAvailability(env.DB, data.related, options) : data.related;
+  return {
+    ...data,
+    related,
+    variants: variants.map((variant) => ({ ...variant, decision: evaluatePurchase(variant, options) })),
+    selectedSku: selected?.sku ?? null,
+    decision,
+  };
 }
 
 export default function CatalogueProduct({ loaderData }: Route.ComponentProps) {
-  const { product, categories, gallery, related, variants, blocked } = loaderData;
-  const selected = variants[0];
+  const { product, categories, gallery, related, variants, selectedSku, decision } = loaderData;
+  const selected = variants.find((variant) => variant.sku === selectedSku) ?? variants[0] ?? null;
   const pack = packText(product.pack_unit, product.pack_milli);
   const path = productLink(product.path);
   const crumb = categories[0];
@@ -72,6 +84,7 @@ export default function CatalogueProduct({ loaderData }: Route.ComponentProps) {
   ];
   const availableImages = gallery.filter((image) => image.sizes.length > 0);
   const hasPackaging = availableImages.some((image) => image.kind === "packaging");
+  const price = selected?.price_minor ?? product.price_minor;
   return (
     <main className="container-shell catalogue-detail">
       <nav className="catalogue-breadcrumbs" aria-label="Път до продукта">
@@ -89,7 +102,7 @@ export default function CatalogueProduct({ loaderData }: Route.ComponentProps) {
         <section className="catalogue-product-copy" aria-labelledby="product-title">
           <p className="eyebrow">Каталог</p>
           <h1 id="product-title">{product.name}</h1>
-          <p className="catalogue-detail-price">{priceText(product.price_minor)}</p>
+          <p className="catalogue-detail-price">{priceText(price)}</p>
           <p>Цената е от каталога. Плащането се изчислява на сървъра.</p>
           <dl className="catalogue-specs">
             <div><dt>Опаковка</dt><dd>{pack ?? "Не е посочена"}</dd></div>
@@ -103,29 +116,40 @@ export default function CatalogueProduct({ loaderData }: Route.ComponentProps) {
                 ))}
               </ul>
             </dd></div>}
-            <div><dt>Наличност</dt><dd>{
-              !selected || !selected.stock_known ? "Не е потвърдена" : (selected.available_units ?? 0) > 0 ? `${selected.available_units} бр.` : "Изчерпан"
-            }</dd></div>
+            <div><dt>Наличност</dt><dd>{decision.label}</dd></div>
           </dl>
-          {variants.length > 1 && (
-            <form method="get">
-              <label>Вариант
-                <select name="sku" defaultValue={selected?.sku}>
-                  {variants.map((variant) => <option key={variant.sku} value={variant.sku}>{variant.label || variant.sku}</option>)}
-                </select>
-              </label>
-            </form>
-          )}
-          {selected && !blocked ? (
-            <Form method="post" action="/cart" className="add-to-cart">
-              <input type="hidden" name="intent" value="add" />
-              <input type="hidden" name="sku" value={selected.sku} />
-              <label>Количество <input name="quantity" type="number" min={1} max={selected.available_units ?? 1} defaultValue={1} /></label>
-              <button className="btn-primary" type="submit">Добави в количката</button>
-            </Form>
-          ) : (
-            <p className="commerce-note">{blocked ?? "Продуктът не може да бъде поръчан."}</p>
-          )}
+          <div className="purchase-panel">
+            {variants.length > 1 && (
+              <form method="get">
+                <label>Вариант
+                  <select name="sku" defaultValue={selected?.sku}>
+                    {variants.map((variant) => (
+                      <option key={variant.sku} value={variant.sku}>{variant.label || variant.sku}</option>
+                    ))}
+                  </select>
+                </label>
+                <button className="btn-secondary" type="submit">Покажи варианта</button>
+              </form>
+            )}
+            <p className="purchase-price">{priceText(price)}</p>
+            {selected && decision.purchasable ? (
+              <Form method="post" action="/cart" className="add-to-cart">
+                <input type="hidden" name="intent" value="add" />
+                <input type="hidden" name="sku" value={selected.sku} />
+                <div className="purchase-qty">
+                  <label>Количество
+                    <input name="quantity" type="number" min={1} max={decision.maxQuantity} defaultValue={1} />
+                  </label>
+                  <button className="btn-primary" type="submit">Добави в количката</button>
+                </div>
+              </Form>
+            ) : (
+              <p className="commerce-note">{decision.reason ?? "Продуктът не може да бъде поръчан."}</p>
+            )}
+            {decision.purchasable && !decision.tracksStock && selected && !selected.stock_known && (
+              <p className="commerce-note">Наличността не е записана в склада. Тестовата поръчка не променя складовите количества.</p>
+            )}
+          </div>
           <Link className="text-action" to={crumb ? productLink(crumb.path) : "/shop"}>Разгледай още семена <Icon name="arrow" /></Link>
         </section>
       </div>

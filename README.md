@@ -128,6 +128,8 @@ The remote development environment is the existing Worker `semence`, deployed fr
 
 Remote DEV shows the draft catalogue preview on the workers.dev host. Local catalogue preview remains a loopback `--mode catalogue-preview` workflow.
 
+Administrator login on remote DEV is [https://semence.vasileva-silvena.workers.dev/admin/login](https://semence.vasileva-silvena.workers.dev/admin/login). Session signing requires the Cloudflare secret `ADMIN_SESSION_SECRET`. Create the first administrator with `npm run admin:bootstrap`; the script prompts for the password and will not replace an existing account.
+
 Production deployment and domain routing are separate milestones. See [Environment configuration](docs/ENVIRONMENTS.md) and [Implementation status](docs/IMPLEMENTATION_STATUS.md) for the maintained environment and release records.
 
 ## Security and operational behavior

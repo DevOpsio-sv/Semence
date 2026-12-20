@@ -64,11 +64,19 @@ npm run dev -- --mode catalogue-preview --host 127.0.0.1 --port 4173
 
 Remote DEV administrator authentication uses PBKDF2-SHA256, HttpOnly cookies, Secure cookies on HTTPS, CSRF checks, login rate limiting and audit logging. Local loopback authentication remains available through `.dev.vars`.
 
-Bootstrap a remote administrator without committing credentials:
+Administrator login on remote DEV: https://semence.vasileva-silvena.workers.dev/admin/login
+
+Required Worker configuration:
+
+- Var `ADMIN_AUTH_ENABLED=true`
+- Var `SEMENCE_RUNTIME=dev`
+- Var `SEMENCE_DEV_HOST=semence.vasileva-silvena.workers.dev`
+- Secret `ADMIN_SESSION_SECRET` (at least 32 characters)
+
+Create a remote administrator without committing credentials. The command prompts for a hidden password and refuses to replace an existing administrator:
 
 ```powershell
 npx wrangler secret put ADMIN_SESSION_SECRET
-$env:ADMIN_BOOTSTRAP_PASSWORD = "<choose-a-password>"
 npm run admin:bootstrap -- --target remote-dev --email admin@semence.dev --name "SEMENCE DEV Admin"
 ```
 

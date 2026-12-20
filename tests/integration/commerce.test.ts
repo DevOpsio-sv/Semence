@@ -8,6 +8,10 @@ import { addProduct } from "../../app/modules/catalogue/catalogue.server.ts";
 import { recordStock, getStock } from "../../app/modules/catalogue/inventory.server.ts";
 import { addToCart, ensureCart, loadCart } from "../../app/modules/commerce/cart.server.ts";
 import { createOrder, expireReservations } from "../../app/modules/commerce/orders.server.ts";
+import { setInventoryMode } from "../../app/modules/commerce/catalog.server.ts";
+
+const closed = { allowDraft: false, devUnknownStockPurchasable: false };
+const devOpen = { allowDraft: false, devUnknownStockPurchasable: true };
 import { handleMyposNotify } from "../../app/modules/payments/notify.server.ts";
 
 let state: string;
@@ -38,30 +42,57 @@ it("refuses cart adds when stock is unknown and accepts confirmed stock", async 
   await db.prepare("UPDATE catalogue_products SET publication_status = 'published' WHERE id = ?").bind(id).run();
   const request = new Request("https://semence.vasileva-silvena.workers.dev/cart");
   const cart = await ensureCart(db, request);
-  await expect(addToCart(db, cart.id, "COM-TOM-1", 1, false)).rejects.toThrow(/наличност/i);
+  await expect(addToCart(db, cart.id, "COM-TOM-1", 1, closed)).rejects.toThrow(/наличност/i);
   await recordStock(db, { sku: "COM-TOM-1", kind: "opening", quantity: 3, requestId: "com-open", actorRef: "test" });
-  await addToCart(db, cart.id, "COM-TOM-1", 2, false);
-  const view = await loadCart(db, cart.id, false);
+  await addToCart(db, cart.id, "COM-TOM-1", 2, closed);
+  const view = await loadCart(db, cart.id, closed);
   expect(view.subtotalMinor).toBe(300);
   expect(view.lines[0]?.quantity).toBe(2);
 });
 
 it("creates an order with server prices, reserves stock and rejects duplicate checkout ids", async () => {
   const cart = await ensureCart(db, new Request("https://example.test/cart"));
-  await addToCart(db, cart.id, "COM-TOM-1", 1, false);
+  await addToCart(db, cart.id, "COM-TOM-1", 1, closed);
   const env = { DB: db, SEMENCE_RUNTIME: "dev", COMMERCE_TEST_ADAPTERS: "true" } as Env;
   const input = {
     name: "Иван Иванов", email: "ivan@example.test", phone: "0888123456",
     deliveryMethod: "speedy_office" as const, paymentMethod: "dev_test" as const,
     invoiceRequested: false, legal: true, requestId: "checkout-1",
   };
-  const order = await createOrder(db, env, cart.id, input, { allowDraft: false, testAdapters: true });
+  const order = await createOrder(db, env, cart.id, input, { ...closed, testAdapters: true });
   expect(order.total_minor).toBe(150);
   expect(await getStock(db, "COM-TOM-1")).toMatchObject({ reserved_units: 1, available_units: 2 });
-  const again = await createOrder(db, env, cart.id, input, { allowDraft: false, testAdapters: true });
+  const again = await createOrder(db, env, cart.id, input, { ...closed, testAdapters: true });
   expect(again.id).toBe(order.id);
-  await expect(createOrder(db, env, cart.id, { ...input, requestId: "checkout-2" }, { allowDraft: false, testAdapters: true }))
+  await expect(createOrder(db, env, cart.id, { ...input, requestId: "checkout-2" }, { ...closed, testAdapters: true }))
     .rejects.toThrow(/празна|налич/i);
+});
+
+it("lets DEV unknown stock be purchased without writing inventory and honours inventory modes", async () => {
+  const id = await addProduct(db, {
+    name: "Commerce pepper", slug: "commerce-pepper", description: null, crop: "Пипер", manufacturerKey: null, seoTitle: null, seoDescription: null,
+  }, [{ sku: "COM-PEP-1", label: null, unit: "g", packMilli: 1000, priceMinor: 180, currency: "EUR", lowStockThreshold: 2 }]);
+  await db.prepare("UPDATE catalogue_products SET publication_status = 'published' WHERE id = ?").bind(id).run();
+  const cart = await ensureCart(db, new Request("https://semence.vasileva-silvena.workers.dev/cart"));
+  await expect(addToCart(db, cart.id, "COM-PEP-1", 1, closed)).rejects.toThrow(/наличност/i);
+  await addToCart(db, cart.id, "COM-PEP-1", 1, devOpen);
+  expect(await getStock(db, "COM-PEP-1")).toBeNull();
+  const env = { DB: db, SEMENCE_RUNTIME: "dev", COMMERCE_TEST_ADAPTERS: "true" } as Env;
+  const order = await createOrder(db, env, cart.id, {
+    name: "Иван Иванов", email: "pepper@example.test", phone: "0888123456",
+    deliveryMethod: "speedy_office", paymentMethod: "dev_test",
+    invoiceRequested: false, legal: true, requestId: "checkout-pepper",
+  }, { ...devOpen, testAdapters: true });
+  expect(order.reservation_status).toBe("none");
+  expect(await getStock(db, "COM-PEP-1")).toBeNull();
+  expect(await db.prepare("SELECT count(*) AS total FROM inventory_movements WHERE sku = ?").bind("COM-PEP-1").first("total")).toBe(0);
+
+  await setInventoryMode(db, "COM-PEP-1", "unavailable");
+  const blocked = await ensureCart(db, new Request("https://semence.vasileva-silvena.workers.dev/cart"));
+  await expect(addToCart(db, blocked.id, "COM-PEP-1", 1, devOpen)).rejects.toThrow(/наличен/i);
+  await setInventoryMode(db, "COM-PEP-1", "untracked");
+  await addToCart(db, blocked.id, "COM-PEP-1", 1, closed);
+  expect(await getStock(db, "COM-PEP-1")).toBeNull();
 });
 
 it("does not mark an order paid from an unsigned myPOS notification", async () => {
