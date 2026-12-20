@@ -65,6 +65,6 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       ${(recent.results||[]).map((r:AuditRow)=>`<tr><td>${r.created_at}</td><td>${r.actor_email ?? ""}</td><td>${r.action}</td><td>${r.entity_type} ${r.entity_id ?? ""}</td><td>${r.summary}</td></tr>`).join("")}
     </tbody></table>` : '<p class="muted">Все още няма записани действия.</p>'}
   </div>`;
-  return { html: adminPage("Табло — Семенце админ", body, user, session.csrf_token) };
+  return { html: adminPage("Табло — Семенце админ", body, user, session.csrf_token, new URL(request.url).pathname) };
 }
 export default function AdminIndex({ loaderData }: Route.ComponentProps){ return <AdminHtml html={loaderData.html} />; }

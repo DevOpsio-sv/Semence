@@ -39,7 +39,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   try { adminSecret(env); } catch { secretReady = false; }
   const csrf = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join("");
   const action = next === "/admin" ? "/admin/login" : `/admin/login?next=${encodeURIComponent(next)}`;
-  const body = `<div class="card" style="max-width:520px;margin:40px auto">
+  const body = `<div class="card">
     <h1>Вход в администрацията</h1>
     ${disabled ? '<p class="error">Админ достъпът е изключен в тази среда.</p>' : ""}
     ${!enabled ? '<p class="muted">Административният вход е изключен.</p>' : ""}

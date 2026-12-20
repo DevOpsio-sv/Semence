@@ -104,7 +104,7 @@ export default function CatalogueProduct({ loaderData }: Route.ComponentProps) {
           <p className="eyebrow">{product.brand_names ?? "Каталог"}</p>
           <h1 id="product-title">{product.name}</h1>
           <p className="catalogue-detail-price">{priceText(price)}</p>
-          <p>Цената е в евро. Доставката се изчислява при плащане.</p>
+          <p>Цената е посочена в евро.</p>
           <dl className="catalogue-specs">
             <div><dt>Опаковка</dt><dd>{pack ?? "Не е посочена"}</dd></div>
             <div><dt>Марка</dt><dd>{product.brand_names ?? "Не е посочена"}</dd></div>

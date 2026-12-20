@@ -75,7 +75,7 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
         <h3>История на пратката</h3>
         <ul>${(events.results||[]).map((event)=>`<li>${esc(event.occurred_at || "")} ${esc(event.description)} ${esc(event.place || "")}</li>`).join("") || "<li>Няма записани събития.</li>"}</ul>` : ""}
     </div>`;
-  return { html: adminPage(`Поръчка ${order.public_ref}`, body, user, session.csrf_token) };
+  return { html: adminPage(`Поръчка ${order.public_ref}`, body, user, session.csrf_token, new URL(request.url).pathname) };
 }
 
 export async function action({ request, context, params }: Route.ActionArgs) {

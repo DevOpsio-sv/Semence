@@ -44,7 +44,7 @@ test("category selection and search share URL state and can be cleared", async (
   await search.fill("чери");
   await search.press("Enter");
   await expect.poll(() => new URL(page.url()).searchParams.get("q")).toBe("чери");
-  await page.getByRole("link", { name: "Пипер", exact: true }).click();
+  await page.locator(".crop-grid").getByRole("link", { name: "Пипер", exact: true }).click();
   await expect(page.getByText("Категория: Пипер")).toBeVisible();
   await expect(search).toHaveValue("чери");
   await page.reload();
@@ -55,7 +55,7 @@ test("category selection and search share URL state and can be cleared", async (
   await expect(search).toHaveValue("");
   await expect(page.getByText("Категория: Пипер")).toBeHidden();
 
-  await page.getByRole("link", { name: "Краставици", exact: true }).click();
+  await page.locator(".crop-grid").getByRole("link", { name: "Краставици", exact: true }).click();
   await expect(page.getByText("Категория: Краставици")).toBeVisible();
   const result = await request.get("/shop?category=unknown");
   expect(result.status()).toBe(200);

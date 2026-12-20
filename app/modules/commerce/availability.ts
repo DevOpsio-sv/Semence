@@ -48,7 +48,7 @@ export function evaluatePurchase(variant: SellableVariant | null, options: Pick<
     return { purchasable: false, tracksStock: false, maxQuantity: 0, reason: "Продуктът не е наличен за поръчка.", label: "Не е наличен" };
   }
   if (variant.inventory_mode === "untracked") {
-    return { purchasable: true, tracksStock: false, maxQuantity: 99, reason: null, label: "Поръчва се без складово проследяване" };
+    return { purchasable: true, tracksStock: false, maxQuantity: 99, reason: null, label: "Може да се поръча" };
   }
   if (!variant.stock_known) {
     if (options.devUnknownStockPurchasable) {

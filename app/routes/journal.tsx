@@ -31,7 +31,7 @@ export default function Journal({ loaderData }: Route.ComponentProps) {
         </div>
       </div>
       <section className="container-shell section-block" aria-labelledby="journal-posts-title">
-        <SectionHeading id="journal-posts-title" title="Публикувани статии" lead={posts.length ? "Най-новите публикации от дневника." : "Когато има публикувана статия, тя ще се появи тук."} />
+        <SectionHeading id="journal-posts-title" title="Публикувани статии" lead={posts.length ? "Най-новите публикации от дневника." : "Дневникът ще се попълва с проверени градински текстове."} />
         {posts.length ? (
           <ul className="journal-grid">
             {posts.map((post) => (

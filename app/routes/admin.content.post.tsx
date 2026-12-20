@@ -22,12 +22,12 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
     <label>Кратко описание<textarea name="excerpt" rows="3" required>${esc(post.excerpt)}</textarea></label>
     <label>Съдържание<textarea name="body" rows="12" required>${esc(post.body)}</textarea></label>
     <label>Автор<input name="author_name" value="${esc(post.author_name)}"/></label>
-    <label>Статус<select name="status">${['draft','published','archived'].map(s=>`<option value="${s}" ${post.status===s?'selected':''}>${s}</option>`).join('')}</select></label>
+    <label>Статус<select name="status">${[['draft','Чернова'],['published','Публикувана'],['archived','Архивирана']].map(([value,label])=>`<option value="${value}" ${post.status===value?'selected':''}>${label}</option>`).join('')}</select></label>
     <label>Дата на публикуване<input name="published_at" value="${esc(post.published_at||'')}"/></label>
     <button class="btn" type="submit">Запази</button>
   </form></div>
   <p class="muted">Публичен адрес (само при published): /journal/${esc(post.slug)}</p>`;
-  return { html: adminPage("Редакция статия — Семенце админ", body, user, session.csrf_token) };
+  return { html: adminPage("Редакция статия — Семенце админ", body, user, session.csrf_token, new URL(request.url).pathname) };
 }
 export async function action({ request, context, params }: Route.ActionArgs) {
   const { db, user, session } = await adminContext(context, request);

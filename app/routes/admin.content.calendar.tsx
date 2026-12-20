@@ -26,10 +26,10 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
     <label>Действие<select name="action" required>${CALENDAR_ACTIONS.map(a=>`<option value="${a}" ${row.action===a?'selected':''}>${actionLabel(a)}</option>`).join('')}</select></label>
     <label>Бележка (по избор)<input name="note" value="${esc(row.note)}"/></label>
     <label>Ред (sort_order)<input name="sort_order" type="number" value="${esc(row.sort_order)}"/></label>
-    <label>Статус<select name="status">${['draft','published','archived'].map(s=>`<option value="${s}" ${row.status===s?'selected':''}>${s}</option>`).join('')}</select></label>
+    <label>Статус<select name="status">${[['draft','Чернова'],['published','Публикуван'],['archived','Архивиран']].map(([value,label])=>`<option value="${value}" ${row.status===value?'selected':''}>${label}</option>`).join('')}</select></label>
     <button class="btn" type="submit">Запази</button>
   </form></div>`;
-  return { html: adminPage("Редакция календар - Семенце админ", body, user, session.csrf_token) };
+  return { html: adminPage("Редакция календар - Семенце админ", body, user, session.csrf_token, new URL(request.url).pathname) };
 }
 export async function action({ request, context, params }: Route.ActionArgs) {
   const { db, user, session } = await adminContext(context, request);

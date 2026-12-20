@@ -19,11 +19,11 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     <label>Кратко описание<textarea name="excerpt" rows="3" required></textarea></label>
     <label>Съдържание<textarea name="body" rows="12" required></textarea></label>
     <label>Автор<input name="author_name" value="Семенце"/></label>
-    <label>Статус<select name="status"><option value="draft">draft</option><option value="published">published</option><option value="archived">archived</option></select></label>
+    <label>Статус<select name="status"><option value="draft">Чернова</option><option value="published">Публикувана</option><option value="archived">Архивирана</option></select></label>
     <label>Дата на публикуване (ISO, за published)<input name="published_at" placeholder="2026-12-19"/></label>
     <button class="btn" type="submit">Запази</button>
   </form></div>`;
-  return { html: adminPage("Нова статия — Семенце админ", body, user, session.csrf_token) };
+  return { html: adminPage("Нова статия — Семенце админ", body, user, session.csrf_token, new URL(request.url).pathname) };
 }
 export async function action({ request, context }: Route.ActionArgs) {
   const { db, user, session } = await adminContext(context, request);

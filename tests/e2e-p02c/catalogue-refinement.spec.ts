@@ -146,7 +146,7 @@ test("product gallery shows cultivar photography first then original packaging",
   await expect(page.locator(".catalogue-gallery-hint")).toContainText("стрелките");
 
   await expect(page.locator("h1")).toContainText("Домати Рома");
-  await expect(page.getByText("Цена от публичния каталог. Поръчки не се приемат.")).toBeVisible();
+  await expect(page.getByText("Цената е посочена в евро.")).toBeVisible();
   const schema = JSON.parse(await page.locator("script[type='application/ld+json']").textContent() ?? "{}");
   const graph = schema["@graph"] as Record<string, unknown>[];
   const product = graph.find((node) => node["@type"] === "Product");

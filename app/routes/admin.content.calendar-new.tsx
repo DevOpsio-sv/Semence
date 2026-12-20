@@ -22,10 +22,10 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     <label>Действие<select name="action" required>${CALENDAR_ACTIONS.map(a=>`<option value="${a}">${actionLabel(a)}</option>`).join('')}</select></label>
     <label>Бележка (по избор)<input name="note"/></label>
     <label>Ред (sort_order)<input name="sort_order" type="number" value="100"/></label>
-    <label>Статус<select name="status"><option value="draft">draft</option><option value="published">published</option><option value="archived">archived</option></select></label>
+    <label>Статус<select name="status"><option value="draft">Чернова</option><option value="published">Публикуван</option><option value="archived">Архивиран</option></select></label>
     <button class="btn" type="submit">Запази</button>
   </form></div>`;
-  return { html: adminPage("Нов календарен ред - Семенце админ", body, user, session.csrf_token) };
+  return { html: adminPage("Нов календарен ред - Семенце админ", body, user, session.csrf_token, new URL(request.url).pathname) };
 }
 export async function action({ request, context }: Route.ActionArgs) {
   const { db, user, session } = await adminContext(context, request);

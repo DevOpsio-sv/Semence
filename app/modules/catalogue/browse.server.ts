@@ -130,17 +130,17 @@ export async function browseCatalogue(db: D1Database, params: URLSearchParams, a
          FROM tree t JOIN catalogue_product_categories pc ON pc.category_slug = t.slug
          JOIN catalogue_public_review r ON r.product_id = pc.product_id
          JOIN catalogue_products p ON p.id = r.product_id
-         WHERE t.root = c.slug AND p.publication_status = 'draft') AS total
+         WHERE t.root = c.slug AND p.publication_status IN ('draft', 'published')) AS total
       FROM catalogue_categories c JOIN catalogue_public_paths url ON url.category_slug = c.slug
       ORDER BY c.parent_slug IS NOT NULL, c.name
     `),
     db.prepare(`
       SELECT b.id, b.name, (SELECT count(*) FROM catalogue_public_product_brands pb JOIN catalogue_products p ON p.id = pb.product_id
-        WHERE pb.brand_id = b.id AND p.publication_status = 'draft') AS total
+        WHERE pb.brand_id = b.id AND p.publication_status IN ('draft', 'published')) AS total
       FROM catalogue_public_brands b ORDER BY b.name
     `),
     db.prepare(`SELECT DISTINCT p.crop FROM catalogue_products p JOIN catalogue_public_review r ON r.product_id = p.id
-      WHERE p.crop IS NOT NULL AND p.publication_status = 'draft' ORDER BY p.crop`),
+      WHERE p.crop IS NOT NULL AND p.publication_status IN ('draft', 'published') ORDER BY p.crop`),
   ]);
   const categories = categoryRows.results as Category[];
   const brands = brandRows.results as Brand[];
@@ -159,7 +159,7 @@ export async function browseCatalogue(db: D1Database, params: URLSearchParams, a
     (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice));
   const selectedSort = params.get("sort") ?? "";
   const sort = Object.keys(sorts).find((key) => key === selectedSort) as keyof typeof sorts | undefined ?? "newest";
-  const predicates = ["p.publication_status = 'draft'"];
+  const predicates = ["p.publication_status IN ('draft', 'published')"];
   const bindings: (string | number)[] = [];
   function filter(sql: string, value: string | number) {
     predicates.push(sql);
@@ -194,10 +194,10 @@ export async function homeCatalogue(db: D1Database, slugs: readonly string[]) {
     SELECT c.slug, (SELECT count(DISTINCT pc.product_id)
       FROM tree t JOIN catalogue_product_categories pc ON pc.category_slug = t.slug
       JOIN catalogue_products p ON p.id = pc.product_id
-      WHERE t.root = c.slug AND p.publication_status = 'draft') AS total
+      WHERE t.root = c.slug AND p.publication_status IN ('draft', 'published')) AS total
     FROM catalogue_categories c WHERE c.slug IN (${marks})
   `).bind(...slugs).all<{ slug: string; total: number }>();
-  const { results } = await db.prepare(`${listing} WHERE p.publication_status = 'draft'
+  const { results } = await db.prepare(`${listing} WHERE p.publication_status IN ('draft', 'published')
     ORDER BY r.source_product_id DESC LIMIT 4
   `).all<CatalogueProduct>();
   return {
@@ -209,7 +209,7 @@ export async function homeCatalogue(db: D1Database, slugs: readonly string[]) {
 export async function getProductPreview(db: D1Database, pathname: string) {
   const archive = await findArchive(db, pathname);
   if (!archive?.product_id) return null;
-  const product = await db.prepare(`${listing} WHERE p.id = ? AND p.publication_status = 'draft'`)
+  const product = await db.prepare(`${listing} WHERE p.id = ? AND p.publication_status IN ('draft', 'published')`)
     .bind(archive.product_id).first<CatalogueProduct>();
   if (!product) return null;
   const categories = await db.prepare(`
@@ -217,9 +217,9 @@ export async function getProductPreview(db: D1Database, pathname: string) {
     JOIN catalogue_public_paths url ON url.category_slug = c.slug WHERE pc.product_id = ?
     ORDER BY c.parent_slug IS NULL, c.name
   `).bind(product.id).all<{ name: string; path: string }>();
-  const duplicate = (await db.prepare("SELECT count(*) AS total FROM catalogue_products WHERE name = ? AND publication_status = 'draft'")
+  const duplicate = (await db.prepare("SELECT count(*) AS total FROM catalogue_products WHERE name = ? AND publication_status IN ('draft', 'published')")
     .bind(product.name).first<number>("total") ?? 0) > 1;
-  const related = await db.prepare(`${listing} WHERE p.id <> ?1 AND p.publication_status = 'draft'
+  const related = await db.prepare(`${listing} WHERE p.id <> ?1 AND p.publication_status IN ('draft', 'published')
     AND EXISTS (SELECT 1 FROM catalogue_product_categories own
       JOIN catalogue_product_categories pc ON pc.category_slug = own.category_slug
       WHERE own.product_id = ?1 AND pc.product_id = p.id)

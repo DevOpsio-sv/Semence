@@ -302,6 +302,7 @@ ul, ol { margin: 0; padding: 0; }
   overflow: hidden;
   background: var(--color-sage);
   aspect-ratio: 4 / 5;
+  max-height: 28rem;
 }
 
 .harvest-media img {
@@ -322,14 +323,15 @@ ul, ol { margin: 0; padding: 0; }
 }
 
 .harvest-copy h1 {
-  margin: 0 0 0.85rem;
-  max-width: 14ch;
+  margin: 0 0 0.75rem;
+  max-width: 16ch;
+  font-size: clamp(1.7rem, 6.4vw, 3.15rem);
 }
 
 .harvest-copy p {
   max-width: 36ch;
   color: var(--color-muted);
-  font-size: 1.05rem;
+  font-size: 1.02rem;
 }
 
 .action-row {
@@ -581,6 +583,14 @@ ul, ol { margin: 0; padding: 0; }
 .planner-form legend { padding: 0; font-weight: 700; color: var(--color-forest); }
 .planner-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0.85rem; }
 .planner-form label { display: grid; gap: 0.3rem; margin: 0.55rem 0; font-weight: 700; color: var(--color-forest); }
+.planner-form label:has(input[type="radio"]),
+.checkout-form label:has(input[type="radio"]),
+.checkout-form label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
 .planner-form input, .planner-form select,
 .checkout-form input, .checkout-form select, .add-to-cart input, .purchase-panel select, .purchase-panel input,
 .cart-qty input {
@@ -706,12 +716,12 @@ ul, ol { margin: 0; padding: 0; }
 
 @media (min-width: 720px) {
   .harvest-layout {
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
     align-items: center;
     gap: clamp(1.5rem, 4vw, 3.5rem);
-    min-height: min(72vh, 38rem);
+    min-height: min(68vh, 34rem);
   }
-  .harvest-media { aspect-ratio: 5 / 6; max-height: 36rem; }
+  .harvest-media { aspect-ratio: 5 / 4; max-height: 32rem; }
   .crop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem 1rem; }
   .season-layout, .tools-grid, .journal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-inner { grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr)); }

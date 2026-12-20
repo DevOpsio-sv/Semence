@@ -5,6 +5,7 @@
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "react-router";
 
 import type { Route } from "./+types/root";
@@ -22,6 +23,8 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  const admin = pathname === "/admin" || pathname.startsWith("/admin/");
   return (
     <html lang="bg-BG">
       <head>
@@ -31,15 +34,17 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body>
-        <a className="skip-link" href="#main-content">
-          Прескочи към съдържанието
-        </a>
-        <SiteHeader />
+      <body className={admin ? "admin-mode" : undefined}>
+        {admin ? null : (
+          <a className="skip-link" href="#main-content">
+            Прескочи към съдържанието
+          </a>
+        )}
+        {admin ? null : <SiteHeader />}
         <div id="main-content" tabIndex={-1}>
           {children}
         </div>
-        <SiteFooter />
+        {admin ? null : <SiteFooter />}
         <ScrollRestoration />
         <Scripts />
       </body>

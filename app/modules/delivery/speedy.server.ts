@@ -83,7 +83,8 @@ async function speedyFetch(path: string, body: Record<string, unknown>, retrySaf
 }
 
 async function speedyJson<T>(config: SpeedyConfig, path: string, extra: Record<string, unknown> = {}, options: { retry?: boolean } = {}) {
-  const retry = options.retry ?? (SAFE_RETRY_PATHS.has(path.split("/").slice(0, 3).join("/")) || path.startsWith("/location/office/"));
+  const retry = options.retry ?? ((SAFE_RETRY_PATHS.has(path.split("/").slice(0, 3).join("/")) || path.startsWith("/location/office/")));
+
   const response = await speedyFetch(path, authBody(config, extra), retry);
   let json: T & { error?: { message?: string; context?: string } };
   try {

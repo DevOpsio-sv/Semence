@@ -103,7 +103,7 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
     <main>
       <div className="page-intro cal-intro">
         <div className="container-shell">
-          <Link className="back-link" to="/journal">Градински дневник</Link>
+          <Link className="back-link" to="/">Начало</Link>
           <h1>Градински календар</h1>
           <p>Избери месец и виж какво да сееш, засаждаш или прибираш.</p>
         </div>
@@ -181,7 +181,7 @@ export default function Calendar({ loaderData }: Route.ComponentProps) {
                 ))}
               </div>
             ) : (
-              <div className="empty-state card-like cal-empty-state">
+              <div className="empty-state cal-empty-state">
                 <p className="status-pill">Няма задачи</p>
                 <h3>Няма подходящи дейности за {MONTHS_FULL[month - 1].toLowerCase()}</h3>
                 <p>{hasFilters ? "За избраните филтри няма резултат в този месец." : "За този месец няма публикувани дейности."}</p>

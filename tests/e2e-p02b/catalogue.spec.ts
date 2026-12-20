@@ -150,7 +150,7 @@ test("product detail shows truthful SSR content, JSON-LD, gallery and related pr
   await page.goto(href!);
   await expect(page.locator("h1")).toBeVisible();
   await expect(page.locator(".catalogue-detail-price")).toBeVisible();
-  await expect(page.getByText("Цена от публичния каталог. Поръчки не се приемат.")).toBeVisible();
+  await expect(page.getByText("Цената е посочена в евро.")).toBeVisible();
   await expect(page.locator(".catalogue-specs")).toContainText("Опаковка");
   await expect(page.locator(".catalogue-specs")).toContainText("Марка");
   await expect(page.locator(".catalogue-specs")).toContainText("Наличност");

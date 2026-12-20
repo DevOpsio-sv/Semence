@@ -57,6 +57,7 @@ export default function CartPage({ loaderData, actionData }: Route.ComponentProp
       {!cart.lines.length ? (
         <div className="storefront-empty">
           <p>Количката е празна.</p>
+          <p>Разгледайте каталога и добавете семена, когато наличността е потвърдена.</p>
           <p><Link className="btn-primary" to="/shop">Към каталога</Link></p>
         </div>
       ) : (

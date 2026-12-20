@@ -43,7 +43,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
       JOIN catalogue_products p ON p.id = v.product_id
       LEFT JOIN catalogue_public_review r ON r.product_id = p.id
       LEFT JOIN inventory_balances b ON b.sku = v.sku
-      WHERE p.publication_status = 'draft'
+      WHERE p.publication_status IN ('draft', 'published')
       ORDER BY p.name
     `).all<Record<string, unknown>>().catch(() => ({ results: [] as Record<string,unknown>[] }));
     crops = (results || []).map((r) => ({

@@ -5,7 +5,7 @@
 
 .catalogue-intro {
   padding-block: 1.15rem 1.25rem;
-  background: var(--color-ivory);
+  background: var(--color-sage);
   border-bottom: 1px solid var(--catalogue-line);
 }
 .catalogue-intro .catalogue-breadcrumbs { margin-bottom: 0.35rem; }
@@ -20,7 +20,7 @@
   color: var(--color-muted);
   font-size: 0.98rem;
 }
-.catalogue-content { padding-top: 1rem; padding-bottom: clamp(2.2rem, 4vw, 3.5rem); }
+.catalogue-content { min-width: 0; max-width: 100%; padding-top: 1rem; padding-bottom: clamp(2.2rem, 4vw, 3.5rem); }
 
 .catalogue-categories, .catalogue-breadcrumbs ol {
   display: flex;
@@ -33,7 +33,9 @@
 .catalogue-categories {
   flex-wrap: nowrap;
   gap: 0.2rem 1rem;
+  width: 100%;
   max-width: 100%;
+  min-width: 0;
   margin-bottom: 1rem;
   padding-bottom: 0.35rem;
   overflow-x: auto;
@@ -56,8 +58,8 @@
 .catalogue-categories a[aria-current] { text-decoration: underline; text-underline-offset: 0.28em; }
 .catalogue-categories span { color: var(--color-muted); font-size: 0.78rem; font-weight: 700; }
 
-.catalogue-layout { display: grid; gap: 1.15rem; }
-.catalogue-layout > section { min-width: 0; }
+.catalogue-layout { display: grid; gap: 1.15rem; min-width: 0; max-width: 100%; }
+.catalogue-layout > section { min-width: 0; max-width: 100%; }
 .catalogue-sidebar { display: none; }
 .catalogue-sidebar h2 {
   margin: 0 0 0.85rem;
@@ -116,6 +118,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 0.8rem;
+  min-width: 0;
+  max-width: 100%;
   margin: 0.4rem 0 0.9rem;
 }
 .catalogue-results-bar h2 {
@@ -131,13 +135,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.4rem 0.7rem;
+  min-width: 0;
+  max-width: 100%;
 }
 .catalogue-clear { display: inline-flex; align-items: center; min-height: 40px; color: var(--color-forest); font-size: 0.88rem; font-weight: 700; }
-.catalogue-sort { display: flex; align-items: center; gap: 0.35rem; min-width: 0; margin-left: auto; }
+.catalogue-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; width: 100%; min-width: 0; max-width: 100%; }
 .catalogue-sort label { color: var(--color-forest); font-weight: 700; white-space: nowrap; }
 .catalogue-sort select {
+  flex: 1 1 11rem;
+  min-width: min(100%, 11rem);
   min-height: 40px;
-  max-width: 12rem;
+  max-width: 100%;
   padding-inline: 0.45rem;
   border: 1px solid var(--catalogue-line);
   background: var(--color-paper);
@@ -320,6 +328,8 @@
   .catalogue-categories { flex-wrap: wrap; overflow: visible; }
   .catalogue-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem 1rem; }
   .catalogue-toolbar-actions { flex: 0 1 auto; justify-content: flex-end; }
+  .catalogue-sort { width: auto; margin-left: auto; flex-wrap: nowrap; }
+  .catalogue-sort select { flex: 0 1 12rem; min-width: 10.5rem; }
   .catalogue-product-layout { grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr); gap: clamp(1.6rem, 4vw, 3.2rem); }
 }
 
